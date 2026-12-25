@@ -1,0 +1,21 @@
+# Bản build (tạo lại bằng build.cmd)
+*.exe
+*.pdb
+dist/
+app/
+web-src/node_modules/
+*.zip
+
+# Dữ liệu cá nhân: app lưu ở %APPDATA%\ClaudeIsland, phòng khi lỡ chép vào đây
+config.json
+cache.json
+island.json
+.credentials.json
+
+# Hệ điều hành và trình soạn thảo
+Thumbs.db
+desktop.ini
+.DS_Store
+.vs/
+.vscode/
+*.swp

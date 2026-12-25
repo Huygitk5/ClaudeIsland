@@ -1,0 +1,65 @@
+# Claude Island
+
+Một hòn đảo 3D trên desktop Windows: trời trên đảo theo giờ và thời tiết thật ở chỗ bạn, và bạn tự chọn chỗ nào trên đảo cho biết mức dùng Claude.
+
+## Chạy
+
+1. Nhấp đúp `build.cmd`. Script dùng `csc.exe` có sẵn của Windows, không cần cài thêm gì, kết quả nằm trong `app\`.
+2. Đảo tự lấy vị trí hiện tại. Nếu Windows đang tắt định vị thì ước lượng theo mạng; muốn chính xác, bật Settings → Privacy & security → Location và mục cho desktop app. Vào Cài đặt → **Địa điểm** để chọn thành phố khác.
+
+Cần Microsoft Edge WebView2 Runtime (Windows 11 có sẵn).
+
+## Đọc hòn đảo
+
+| Trên đảo | Ý nghĩa |
+| --- | --- |
+| Bầu trời, mặt trời, trăng, mưa, gió, tuyết | Giờ và thời tiết thật ở vị trí hiện tại, hoặc thành phố bạn chọn |
+| Robot | Gõ máy khi Claude Code đang chạy, câu cá khi rảnh, ngủ khi hết quota phiên |
+
+### Chọn chỗ hiện số liệu
+
+Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và robot đều chọn được một trong các loại: phiên 5 giờ, quota tuần, giờ đặt lại phiên, giờ đặt lại tuần, Claude đang làm gì, hoặc không hiện.
+
+- Hải đăng tối dần, hồ cạn dần, tàu tiến gần bến theo mức còn lại của loại bạn chọn. Còn từ 10% trở xuống thì hải đăng nhấp nháy.
+- Muốn gắn lên món khác: vào Xây dựng đảo, bấm chọn món rồi chọn số liệu trên thanh công cụ. Nhóm **Bảng số liệu** có cột pin, nhiệt kế, đồng hồ cát, cờ, bảng gỗ và tháp đèn tự đầy vơi theo mức thật.
+
+## Thao tác
+
+- Kéo chuột để xoay, lăn chuột để phóng vào chỗ con trỏ đang chỉ. Bấm vào hải đăng, hồ, tàu, robot để xem số.
+- Bấm ô thời tiết: dự báo và thanh tua thời gian. Đóng bảng là về lại hiện tại.
+- `F11` bật/tắt toàn màn hình, `Esc` để thoát.
+- Chuột phải kéo hoặc phím mũi tên để dời góc nhìn. Phím `Home` đưa về góc ban đầu.
+- **Xây dựng đảo** (phím `B`): cột danh mục nằm bên trái. Bấm một danh mục để mở các món bên trong, bấm lại để thu gọn và nhìn trọn đảo; món đang cầm vẫn đặt tiếp được.
+  - *Mẫu đảo:* chọn một trong 12 mẫu rồi xây tiếp. Đảo đang có được tự lưu vào **Đảo của tôi**, nơi bạn lưu thêm được 8 bản.
+  - *Địa hình:* giữ chuột trái để vẽ, giữ chuột phải và kéo để xoay đảo 360° (kể cả khi đang giữ chuột trái), `[` `]` đổi cỡ cọ. Vẽ ra tới biển để mở rộng đảo hoặc tạo đảo mới. Đất quanh hải đăng, hồ và bến tàu được giữ nguyên.
+  - *Nước:* **Hồ nước** giữ và kéo để đào. **Suối, thác** kéo từ hồ hoặc chỗ cao xuống thấp, bấm một cái thì nước tự tìm đường; chỗ dốc thành thác, cỡ cọ là bề rộng. **Hồ và thác mẫu** dựng sẵn bằng một cú bấm. **Rút nước** để xóa. Hồ gốc cạnh hải đăng luôn được giữ.
+  - *Đặt đồ:* chọn danh mục, hoặc bấm **Tìm món** để gõ tên, chọn hình rồi bấm lên đảo; `R` `E` `V` `+` `-` chỉnh trước khi đặt, giữ `Shift` để đặt chồng, chuột phải để thôi. Rào, tường, đường đá: giữ và kéo để đặt thành hàng.
+  - *Sửa đồ:* bấm vào vật rồi kéo để dời; `R` `E` xoay, `+` `-` đổi cỡ, `V` đổi kiểu, `D` nhân bản, `Delete` xóa, `PageUp` `PageDown` nâng hạ, phím mũi tên dịch từng chút. **Xóa nhanh:** quét chuột qua các món.
+  - `Ctrl+Z` hoàn tác, `Ctrl+Y` làm lại, `H` đóng hoặc mở cột món. Nút thùng rác (**Dọn đảo**) để dọn đồ hoặc về đảo ban đầu.
+- Số quota trên bảng là phần **đã dùng**.
+- Góc phải trên chỉ có ba nút: cài đặt, thu nhỏ, đóng. `H` ẩn/hiện bảng. Kéo mép trên để dời cửa sổ, kéo cạnh để đổi cỡ.
+- Icon khay: chuột trái mở/ẩn đảo, chuột phải ra menu (mở đảo, làm mới, cài đặt, khởi động cùng Windows, thoát). Khi tự khởi động, app chỉ nằm ở khay. Mọi cài đặt nằm trong bảng bánh răng của đảo, chia theo mục: Hiển thị, Chỗ hiện số liệu, Địa điểm, Dữ liệu Claude, Hệ thống.
+
+## Dữ liệu
+
+- **Claude:** đọc từ đăng nhập Claude Code trên máy (`%USERPROFILE%\.claude\.credentials.json`), hoặc `sessionKey` của claude.ai bạn tự nhập. App dùng endpoint **không chính thức** của Anthropic nên có thể ngừng chạy bất cứ lúc nào. Khi token hết hạn, app làm mới và ghi lại vào đúng file đó như Claude Code vẫn làm; tắt được trong Cài đặt.
+- **Thời tiết:** [Open-Meteo](https://open-meteo.com/), CC BY 4.0, miễn phí cho mục đích phi thương mại. Tọa độ gửi đi được làm tròn khoảng 1 km.
+- **Địa chỉ:** Nominatim, © OpenStreetMap contributors. App gửi tọa độ chính xác của máy, và chỉ hỏi lại khi đã dời hơn 80 m. Dịch vụ công cộng này có [chính sách sử dụng](https://operations.osmfoundation.org/policies/nominatim/): tối đa 1 yêu cầu mỗi giây cho toàn bộ người dùng của app, phải tự xưng tên app, ghi nguồn, không gợi ý theo từng chữ, không tra hàng loạt. Dùng cá nhân thì ổn; nếu phát hành rộng, hãy chuyển sang máy chủ riêng hoặc dịch vụ trả phí.
+- **Khi không có định vị:** [BigDataCloud](https://www.bigdatacloud.com/) ước lượng thành phố theo địa chỉ IP.
+- Cấu hình và đảo lưu ở `%APPDATA%\ClaudeIsland` (`config.json`, `island.json`).
+- Trang 3D không nhận được token hay sessionKey, chỉ nhận phần trăm và giờ đặt lại.
+
+## Cấu trúc
+
+```
+src/App.cs           icon khay, lấy số liệu, cài đặt
+src/IslandWindow.cs  cửa sổ đảo (WebView2) và cầu nối với trang 3D
+src/Data/            đọc mức dùng Claude, nhận biết Claude Code đang chạy
+web-src/        mã nguồn đảo 3D (Three.js)
+web/            bản đã đóng gói, build.cmd chép vào app\
+lib/webview2/   Microsoft WebView2 SDK 1.0.3856.49
+```
+
+Sửa đảo: `cd web-src`, `npm install`, `npm run build`, rồi chạy lại `build.cmd`. Mở `web/index.html` bằng trình duyệt để xem với số liệu mẫu.
+
+Thư viện: three.js (MIT), Lucide (ISC), Microsoft WebView2 (giấy phép của Microsoft).

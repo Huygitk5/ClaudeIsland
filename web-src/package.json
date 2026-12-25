@@ -1,0 +1,1 @@
+{"name":"claude-island-web","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --format=iife --loader:.svg=text --legal-comments=eof --outfile=../web/island.js && node copy.mjs"},"dependencies":{"lucide-static":"^1.96.0","three":"0.188.0"},"devDependencies":{"esbuild":"^0.25.0"}}
