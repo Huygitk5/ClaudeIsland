@@ -9,8 +9,8 @@ const MAX = 900, UP = new T.Vector3(0, 1, 0), CYCLE = { tree: 1, garden: 1, natu
 export const free = (x, z) => fixedAt(x, z) > .9 && slope(x, z) < .75 && H(x, z) > .75;
 const copy = L => L.map(({ pop, ...i }) => i);
 
-const okItem = i => i && ITEMS[i.k] && isFinite(i.x) && isFinite(i.z);
-export const cleanItems = L => (Array.isArray(L) ? L : []).filter(okItem).map(i => ({ ...i, r: +i.r || 0, v: ((i.v | 0) % ITEMS[i.k].v + ITEMS[i.k].v) % ITEMS[i.k].v, m: METRICS[i.m] ? i.m : undefined }));
+const okItem = i => i && Object.hasOwn(ITEMS, i.k) && isFinite(i.x) && isFinite(i.z);
+export const cleanItems = L => (Array.isArray(L) ? L : []).filter(okItem).map(i => ({ ...i, r: +i.r || 0, v: ((i.v | 0) % ITEMS[i.k].v + ITEMS[i.k].v) % ITEMS[i.k].v, m: Object.hasOwn(METRICS, i.m) ? i.m : undefined }));
 // đọc dữ liệu đã lưu, kể cả định dạng cũ (0.1.x) chỉ có các vật người dùng đặt thêm
 export function readItems(st) {
   if (st.v === 2) return cleanItems(st.items);

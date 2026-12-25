@@ -18,7 +18,7 @@ import { locate } from './locate.js';
 import { boot, hosted, on, save, send } from './host.js';
 import { Hud } from './hud.js';
 
-const DEF = { city: null, auto: true, quality: 'vua', autohide: false, clock24: true, demoWx: '' };
+const DEF = { saver: true, city: null, auto: true, quality: 'vua', autohide: false, clock24: true, demoWx: '' };
 const start = async () => {
   const b0 = await boot();
   const old = b0.state || {}, st = { v: 2, items: [], land: null, set: { ...DEF, ...(old.set || {}) }, saves: (Array.isArray(old.saves) ? old.saves : []).filter(s => s && s.id && Array.isArray(s.items)).slice(0, 12) }; st.set.mt = validMap(st.set.mt); st.set.demoWx = '';   // thời tiết xem thử chỉ có tác dụng tới khi ẩn đảo
@@ -78,7 +78,7 @@ const start = async () => {
   function spread() { const L = isle.lights || [], got = []; if (L.length) { got.push(L.reduce((a, b) => b.k > a.k ? b : a)); while (got.length < Math.min(6, L.length)) { let best = null, bd = -1; for (const l of L) { const d = Math.min(...got.map(g => g.p.distanceToSquared(l.p))) * l.k; if (d > bd) { bd = d; best = l; } } got.push(best); } } pool.forEach((l, i) => { const g = got[i]; l.userData.i = g ? 6 * g.k : 0; if (g) l.position.copy(g.p); }); if (got[0]) lamps[1].p.copy(got[0].p); }
   let hud = null, saveT = 0; const flush = () => { if (!saveT) return; clearTimeout(saveT); saveT = 0; st.items = isle.items.map(({ pop, ...i }) => i); st.land = land.save(); save(st); }, keep = () => { clearTimeout(saveT); saveT = setTimeout(flush, 500); }; addEventListener('pagehide', flush);
   // ảnh nhỏ của đảo nhìn từ góc ban đầu, cho các bản đã lưu
-  function shot(w = 264, h = 165, q = .72) { const p = cam.position.clone(), g = ctl.target.clone(), v = [isle.mark.visible, isle.ring.visible, isle.ghost && isle.ghost.visible], a = cam.aspect, f = cam.fov, c = document.createElement('canvas'); isle.mark.visible = isle.ring.visible = false; if (isle.ghost) isle.ghost.visible = false; cam.clearViewOffset(); cam.position.set(-1.5, 20, 32.5); cam.lookAt(-3, 1, 3); cam.fov = 40; cam.zoom = 1; cam.updateProjectionMatrix(); R.shadowMap.needsUpdate = true; if (st.set.quality === 'nhe') R.render(S, cam); else comp.render(0); c.width = w; c.height = h; const k = Math.max(w / canvas.width, h / canvas.height), W = canvas.width * k, Hh = canvas.height * k; c.getContext('2d').drawImage(canvas, (w - W) / 2, (h - Hh) / 2, W, Hh); isle.mark.visible = v[0]; isle.ring.visible = v[1]; if (isle.ghost) isle.ghost.visible = v[2]; cam.fov = f; cam.aspect = a; cam.position.copy(p); ctl.target.copy(g); cam.lookAt(g); lens(); return c.toDataURL('image/jpeg', q); }
+  function shot(w = 264, h = 165, q = .72) { const p = cam.position.clone(), g = ctl.target.clone(), v = [isle.mark.visible, isle.ring.visible, isle.ghost && isle.ghost.visible], a = cam.aspect, f = cam.fov, c = document.createElement('canvas'); isle.mark.visible = isle.ring.visible = false; if (isle.ghost) isle.ghost.visible = false; cam.clearViewOffset(); cam.position.set(-1.5, 20, 32.5); cam.lookAt(-3, 1, 3); cam.fov = 40; cam.zoom = 1; cam.updateProjectionMatrix(); R.shadowMap.needsUpdate = true; if (Q() === 'nhe') R.render(S, cam); else comp.render(0); c.width = w; c.height = h; const k = Math.max(w / canvas.width, h / canvas.height), W = canvas.width * k, Hh = canvas.height * k; c.getContext('2d').drawImage(canvas, (w - W) / 2, (h - Hh) / 2, W, Hh); isle.mark.visible = v[0]; isle.ring.visible = v[1]; if (isle.ghost) isle.ghost.visible = v[2]; cam.fov = f; cam.aspect = a; cam.position.copy(p); ctl.target.copy(g); cam.lookAt(g); lens(); return c.toDataURL('image/jpeg', q); }
   // "Đảo của tôi": tối đa 8 bản tự lưu bằng tay và 3 bản máy giữ hộ trước khi thay đảo
   const sig = () => JSON.stringify([isle.items.map(({ pop, ...i }) => i), land.save()]); let clean = '';
   function stash(auto) {
@@ -104,7 +104,21 @@ const start = async () => {
       if (far || !wx || wx.sample) { if (!o || Math.hypot(o.lat - c.lat, o.lon - c.lon) > .5) wx = null; loadWx(); }
     } catch { locErr = true; if (!st.set.city) { if (hosted) hud.openCity(true); else { st.set.city = { ...CITIES[0] }; loadWx(); } } } finally { locBusy = false; hud.update(); }
   }
+  // đang chạy pin thì dùng mức nhẹ, cắm sạc là về mức đã chọn
+  const low = () => !!(api.host && api.host.battery && st.set.saver), Q = () => low() ? 'nhe' : st.set.quality;
+  // đảo trong file là dữ liệu lạ: chỉ nhận đúng những gì cần, đúng kiểu
+  const okLand = l => l && typeof l === 'object' ? { ...l, s: (Array.isArray(l.s) ? l.s : []).filter(q => q && Number.isFinite(q.w) && Array.isArray(q.p) && q.p.every(p => Array.isArray(p) && p.length > 1 && p.every(Number.isFinite))) } : null, mine = () => st.saves.filter(s => !s.auto);
+  function bring(txt) {
+    let d = null; try { d = JSON.parse(txt); } catch { /* không phải JSON */ } if (!d || d.app !== 'claude-island' || !Array.isArray(d.items)) { hud.toast('File này không phải đảo của Claude Island'); return; }
+    stash(true); isle.replace(l => { l.open(okLand(d.land)); return d.items; }); if (d.mt) api.setMap(d.mt); clean = sig();
+    const has = new Set(st.saves.map(s => JSON.stringify([s.items, s.land]))); let miss = 0; for (const s of Array.isArray(d.saves) ? d.saves : []) {
+      if (!s || !Array.isArray(s.items)) continue; const n = { id: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), n: String(s.n || 'Đảo').slice(0, 40), at: Number(s.at) || Date.now(), items: cleanItems(s.items), land: okLand(s.land), img: /^data:image\/(jpeg|png);base64,[\w+/=]+$/.test(s.img) ? s.img : '' };
+      if (has.has(JSON.stringify([n.items, n.land]))) continue; if (mine().length >= 8 || JSON.stringify(st.saves).length + JSON.stringify(n).length > 4.5e6) { miss++; continue; } st.saves.push(n);
+    }
+    api.home(); keep(); flush(); hud.toast(miss ? `Đã nhập đảo. ${miss} bản lưu không còn chỗ nên bỏ qua` : 'Đã nhập đảo. Đảo cũ nằm trong Xây dựng đảo → Mẫu đảo');
+  }
   const api = {
+    get low() { return low(); }, resize: () => resize(), exportIsle() { flush(); send('export', { data: JSON.stringify({ app: 'claude-island', v: 2, at: Date.now(), items: isle.items.map(({ pop, ...i }) => i), land: land.save(), mt: st.set.mt, saves: mine() }) }); },
     autoOn() { st.set.auto = true; keep(); autoLoc(); }, get locBusy() { return locBusy; }, get locErr() { return locErr; },
     st, theme, hosted, send, get wx() { return wx; }, get wxErr() { return wxErr; }, get usage() { return usage; }, wxAt, now, isle, topmost: !!b0.topmost, autostart: !!b0.autostart,
     setCity(c) { st.set.auto = false; st.set.city = { name: c.name, lat: c.lat, lon: c.lon, addr: c.addr || '' }; wx = null; keep(); hud.update(); loadWx(); }, setShift(h) { shift = h; hud.update(); }, get shift() { return shift; }, save: () => keep(), quality: q => { st.set.quality = q; keep(); resize(); }, reloadWx() { if (st.set.auto) autoLoc(); loadWx(); },
@@ -120,7 +134,8 @@ const start = async () => {
   const lens = () => { cam.zoom = bvT > 0 ? 1 - bvT * 1.15 : 1; if (bvT) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * bvT, 0, innerWidth, innerHeight); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   hud = new Hud(api); on('full', m => { full = !!m.value; hud.fullState(full); }); document.addEventListener('fullscreenchange', () => hud.fullState(!!document.fullscreenElement));
   on('usage', m => { const was = usage; usage = m; if (was && was.five && m.five && m.five.left > was.five.left + 15) party(); hud.update(); });
-  on('host', m => { api.host = m; api.topmost = !!m.topmost; api.autostart = !!m.autostart; hud.hostChanged(); }); on('open', m => { if (m.what === 'set') hud.openSet(); }); on('visible', m => { vis = m.value; if (!vis) { if (st.set.demoWx) { st.set.demoWx = ''; keep(); hud.update(); hud.hostChanged(); } flush(); slim(); } if (vis && Date.now() - locAt > 6e5) autoLoc(); }); on('focus', m => { focus = m.value; });
+  on('history', m => { api.hist = m.rows || []; hud.histChanged(); }); on('import', m => bring(m.data)); on('toast', m => hud.toast(m.text));
+  on('host', m => { const was = low(); api.host = m; if (low() !== was) resize(); api.topmost = !!m.topmost; api.autostart = !!m.autostart; hud.hostChanged(); }); on('open', m => { if (m.what === 'set') hud.openSet(); }); on('visible', m => { vis = m.value; if (!vis) { if (st.set.demoWx) { st.set.demoWx = ''; keep(); hud.update(); hud.hostChanged(); } flush(); slim(); } if (vis && Date.now() - locAt > 6e5) autoLoc(); }); on('focus', m => { focus = m.value; });
   function party() { for (let k = 0; k < 6; k++) setTimeout(() => boom(-6 + Math.random() * 18, 12 + Math.random() * 5, -8), k * 450); }
   function boom(X, Y, Z) { const c = [[2.2, .7, .5], [2, 1.6, .5], [.6, 1.8, 2.2], [2, .8, 1.8], [.8, 2.1, .9]][Math.random() * 5 | 0]; for (let i = 0; i < 46; i++) { const a = i * 2.4, e = Math.acos(1 - 2 * (i + .5) / 46), v = 4 + Math.random(); puffs.userData.spawn({ x: X, y: Y, z: Z, vx: Math.sin(e) * Math.cos(a) * v, vy: Math.cos(e) * v, vz: Math.sin(e) * Math.sin(a) * v, g: 1.8, life: 1.5 + Math.random() * .5, s0: .16, s1: .05, a: 1, c }); } }
   if (st.set.city) loadWx(); if (st.set.auto) autoLoc(); else if (!st.set.city) hud.openCity(true); if (!st.set.mt) hud.openData();
@@ -214,8 +229,10 @@ const start = async () => {
   const KEYS = { r: 'rl', q: 'rl', e: 'rr', delete: 'del', backspace: 'del', '+': 'big', '=': 'big', '-': 'small', d: 'dup', v: 'look', pageup: 'up', pagedown: 'dn' };
   addEventListener('pointermove', () => { idle = 0; hud.wake(); });
 
+  // đang dùng app khác và không rê chuột qua đảo thì vẽ thưa lại, đỡ tốn card đồ họa
+  const fps = (q, hot) => !hot ? 12 : q === 'cao' ? 62 : q === 'vua' ? 42 : 25;
   function resize() {
-    const w = innerWidth, h = innerHeight, q = st.set.quality, pr = Math.min(devicePixelRatio || 1, q === 'cao' ? 2 : q === 'vua' ? 1.5 : 1); if (!w || !h) return;
+    const w = innerWidth, h = innerHeight, q = Q(), pr = Math.min(devicePixelRatio || 1, q === 'cao' ? 2 : q === 'vua' ? 1.5 : 1); if (!w || !h) return;
     R.setPixelRatio(pr); R.setSize(w, h, false); comp.setPixelRatio(pr); comp.setSize(w, h); bloom.enabled = q !== 'nhe'; if (land.grass) land.grass.visible = q !== 'nhe'; snow.userData.u.uPx.value = pr * h / 720;
     api.view(); cam.aspect = w / h; const base = 37; cam.fov = cam.aspect >= 1.7 ? base : clamp(2 * Math.atan(Math.tan(base * Math.PI / 360) * 1.7 / cam.aspect) * 180 / Math.PI, base, 62); lens(); R.shadowMap.needsUpdate = true;
   }
@@ -243,15 +260,17 @@ const start = async () => {
     { const t0 = ctl.target; t0.x = clamp(t0.x, -20, 22); t0.z = clamp(t0.z, -17, 17); t0.y = clamp(t0.y, 1, 9); }
     if (Math.abs(bv - bvT) > .002) { bvT += (bv - bvT) * Math.min(1, dt * 6); if (Math.abs(bv - bvT) <= .002) bvT = bv; lens(); }
     ctl.update(); if (fr % 4 === 1) R.shadowMap.needsUpdate = true;
-    if (st.set.quality === 'nhe') R.render(S, cam); else comp.render(dt);
+    if (Q() === 'nhe') R.render(S, cam); else comp.render(dt);
     anchors.ship.copy(ship.position).y += 5.3; const mt = st.set.mt || {}, L = []; for (const k in anchors) if (mt[k]) { const [x, y, ok] = scr(anchors[k]); L.push({ id: k, m: mt[k], x, y, ok, side: k === 'light' }); } for (const q of marks()) { const [x, y, ok] = scr(q.p); L.push({ id: q.id, m: q.m, x, y, ok }); }
     hud.place(L, isle.sel ? scr(tv.set(isle.sel.x, isle.y(isle.sel), isle.sel.z).clone()) : null, idle, innerWidth, innerHeight);
   }
   hud.update(); document.body.classList.add('ready');
-  if (window.__manual) { window.__isle = { api, env, frame, cam, ctl, st, resize, isle, hud, land, ITEMS, TEMPLATES, shot, setUsage: u => { usage = u; hud.update(); }, setWx: w => { wx = w; hud.update(); }, R }; return; }
-  let last = performance.now(), acc = 0; const tick = n => {
-    requestAnimationFrame(tick); const el = (n - last) / 1000, q = st.set.quality, cap = 1 / (q === 'cao' ? 62 : focus ? (q === 'vua' ? 42 : 25) : (q === 'vua' ? 24 : 12)); if (!vis || document.hidden) { last = n; return; }
-    if (el < cap * .92) return; last = n; frame(Math.min(el, .1));
+  if (window.__manual) { window.__isle = { bring, fps, Q, api, env, frame, cam, ctl, st, resize, isle, hud, land, ITEMS, TEMPLATES, shot, setUsage: u => { usage = u; hud.update(); }, setWx: w => { wx = w; hud.update(); }, R }; return; }
+  // ngủ tới sát khung hình kế tiếp rồi mới xin vẽ, thay vì bị đánh thức theo tần số màn hình
+  const later = ms => ms > 3 ? setTimeout(() => requestAnimationFrame(tick), ms) : requestAnimationFrame(tick);
+  let last = performance.now(); const tick = n => {
+    const el = (n - last) / 1000, q = Q(), hot = focus || idle < 4, cap = 1 / fps(q, hot); if (!vis || document.hidden) { last = n; later(250); return; }
+    if (el < cap * .92) { later((cap * .92 - el) * 1000 - 5); return; } last = n; frame(Math.min(el, .1)); later(cap * 920 - 5 - (performance.now() - n));
   }; requestAnimationFrame(tick);
 };
 function demoUsage() { const t = Date.now(); return { five: { left: 62, resetAt: t + 157 * 6e4 }, week: { left: 68, resetAt: t + 51 * 36e5 }, running: false, okAt: t, source: 'Số liệu mẫu', sample: true }; }

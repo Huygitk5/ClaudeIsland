@@ -22,13 +22,14 @@ namespace ClaudeIsland
         const string HostName = "island.example";        // tên miền ảo, trỏ vào thư mục web\ trên máy
         const string Home = "https://" + HostName + "/index.html";
         const string ShowEventName = "Local\\ClaudeIsland_Show";
-        const int MaxStateBytes = 6000000;
+        public const int MaxStateBytes = 6000000;
 
         readonly Config cfg;
         WebView2 web;
         Label status;
         bool starting, ready;
         bool wasMinimized, full;
+        bool? sentFocus;                                 // trang đang tưởng đảo có được chọn hay không
         EventWaitHandle showEvent;
         RegisteredWaitHandle showWait;
         DateTime deactivatedAt = DateTime.MinValue;
@@ -45,6 +46,7 @@ namespace ClaudeIsland
         [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hgt, uint flags);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
@@ -257,13 +259,22 @@ namespace ClaudeIsland
             if (min != wasMinimized) { wasMinimized = min; PostVisible(!min); }
         }
 
-        protected override void OnActivated(EventArgs e) { base.OnActivated(e); Post("{\"type\":\"focus\",\"value\":true}"); }
+        protected override void OnActivated(EventArgs e) { base.OnActivated(e); PostFocus(true); }
         protected override void OnDeactivate(EventArgs e)
         {
             base.OnDeactivate(e);
             deactivatedAt = DateTime.Now;
-            Post("{\"type\":\"focus\",\"value\":false}");
+            PostFocus(false);
         }
+
+        void PostFocus(bool on)
+        {
+            if (sentFocus == on) return;
+            if (Post("{\"type\":\"focus\",\"value\":" + (on ? "true" : "false") + "}")) sentFocus = on;
+        }
+
+        // Windows có thể mở đảo mà không cho lên trước, khi đó không có sự kiện nào báo: hỏi thẳng cửa sổ đang được chọn
+        public void SyncFocus() { if (Showing) PostFocus(GetForegroundWindow() == Handle); }
 
         // ------------------------------------------------------------ WebView2
         async void StartWeb()
@@ -347,16 +358,27 @@ namespace ClaudeIsland
 
         public void PostBoot(string theme)
         {
-            string state = null;
-            try { if (File.Exists(StateFile)) state = File.ReadAllText(StateFile, Encoding.UTF8); } catch { }
+            string state = ReadState(StateFile) ?? ReadState(StateFile + ".bak");   // file chính hỏng thì lấy bản liền trước
             var d = new Dictionary<string, object>();
             d["type"] = "boot"; d["state"] = state; d["theme"] = theme;
             Post(Json().Serialize(d));
             PostFull();
+            sentFocus = null; SyncFocus();
         }
 
         // mặc định của .NET chỉ cho khoảng 2 MB, đảo nhiều đất và đồ có thể dài hơn
-        static JavaScriptSerializer Json() { var j = new JavaScriptSerializer(); j.MaxJsonLength = MaxStateBytes * 2 + 1000000; return j; }
+        public static JavaScriptSerializer Json() { var j = new JavaScriptSerializer(); j.MaxJsonLength = MaxStateBytes * 2 + 1000000; return j; }
+
+        static string ReadState(string file)
+        {
+            try
+            {
+                if (!File.Exists(file)) return null;
+                string s = File.ReadAllText(file, Encoding.UTF8);
+                return Json().DeserializeObject(s) is Dictionary<string, object> ? s : null;
+            }
+            catch { return null; }
+        }
 
         static void SaveState(string data)
         {

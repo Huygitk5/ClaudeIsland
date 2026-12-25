@@ -23,6 +23,7 @@ namespace ClaudeIsland
         readonly NotifyIcon tray = new NotifyIcon();
         readonly ToolStripMenuItem autoItem = new ToolStripMenuItem("Khởi động cùng Windows");
         readonly ActivityWatcher activity = new ActivityWatcher();
+        readonly History history = new History();
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         readonly IslandWindow island;
 
@@ -32,6 +33,8 @@ namespace ClaudeIsland
         DateTime noteUntil;
         int backoffMin;                          // giãn cách khi bị giới hạn: 10, 20, 40, 60 phút
         bool fetching, wantSettings;
+        Icon baseIcon, levelIcon;                // icon khay gốc và bản có vạch mức dùng
+        double shownLevel = -1;
         readonly HashSet<string> warned = new HashSet<string>(), resetSeen = new HashSet<string>();
 
         public App(bool quiet)
@@ -51,7 +54,8 @@ namespace ClaudeIsland
             menu.Items.Add("Thoát", null, delegate { Quit(); });
             menu.Opening += delegate { autoItem.Checked = IsAutostart(); };
 
-            tray.Icon = IslandWindow.LoadIcon(SystemInformation.SmallIconSize) ?? SystemIcons.Application;
+            baseIcon = IslandWindow.LoadIcon(SystemInformation.SmallIconSize) ?? SystemIcons.Application;
+            tray.Icon = baseIcon;
             tray.Text = "Claude Island";
             tray.ContextMenuStrip = menu;
             tray.MouseUp += (s, e) => { if (e.Button == MouseButtons.Left) ToggleIsland(); };
@@ -62,7 +66,7 @@ namespace ClaudeIsland
             {
                 sentUsage = sentHost = null;
                 island.PostBoot(Season.Key(DateTime.Now));
-                PushHost(); PushUsage();
+                PushHost(); PushUsage(); PushHistory();
                 if (wantSettings) { wantSettings = false; island.Post("{\"type\":\"open\",\"what\":\"set\"}"); }
             };
             island.OnCommand = Command;
@@ -125,10 +129,46 @@ namespace ClaudeIsland
                 case "sessionkey": AskSessionKey(); break;
                 case "clearkey": cfg.SetSessionKey(null); cfg.Save(); orgId = null; Fetch(false); break;
                 case "usagepage": Start(UsageUrl); break;
+                case "export": Export(IslandWindow.Val(d, "data") as string); return;
+                case "import": Import(); return;
                 case "locsettings": Start("ms-settings:privacy-location"); break;
                 case "quit": Quit(); return;
             }
             PushHost();
+        }
+
+        // ------------------------------------------------------------ xuất, nhập đảo
+        const string IslandFilter = "Đảo Claude Island (*.island.json)|*.island.json|Tất cả|*.*";
+
+        void Toast(string text) { island.Post(IslandWindow.Json().Serialize(new Dictionary<string, object> { { "type", "toast" }, { "text", text } })); }
+
+        void Export(string data)
+        {
+            if (string.IsNullOrEmpty(data)) return;
+            using (var f = new SaveFileDialog())
+            {
+                f.Title = "Xuất đảo ra file"; f.Filter = IslandFilter; f.FileName = "dao-" + DateTime.Now.ToString("yyyy-MM-dd") + ".island.json";
+                if (f.ShowDialog(island) != DialogResult.OK) return;
+                try { File.WriteAllText(f.FileName, data, new UTF8Encoding(false)); Toast("Đã xuất đảo ra " + Path.GetFileName(f.FileName)); }
+                catch (Exception e) { Toast("Không ghi được file: " + e.Message); }
+            }
+        }
+
+        void Import()
+        {
+            using (var f = new OpenFileDialog())
+            {
+                f.Title = "Nhập đảo từ file"; f.Filter = IslandFilter;
+                if (f.ShowDialog(island) != DialogResult.OK) return;
+                try
+                {
+                    if (new FileInfo(f.FileName).Length > IslandWindow.MaxStateBytes) { Toast("File quá lớn, không phải đảo của Claude Island"); return; }
+                    var d = new Dictionary<string, object>();
+                    d["type"] = "import"; d["data"] = File.ReadAllText(f.FileName, Encoding.UTF8);   // trang tự kiểm tra nội dung
+                    island.Post(IslandWindow.Json().Serialize(d));
+                }
+                catch (Exception e) { Toast("Không đọc được file: " + e.Message); }
+            }
         }
 
         static void Start(string what) { try { Process.Start(what); } catch { } }
@@ -200,6 +240,27 @@ namespace ClaudeIsland
                 if (Dto(last.Week) != null) tip += "\nTuần: đã dùng " + Math.Round(last.Week.Percent.Value) + "%";
             }
             if (tray.Text != tip) tray.Text = tip;
+            ShowLevel();
+        }
+
+        void PushHistory()
+        {
+            var d = new Dictionary<string, object>();
+            d["type"] = "history"; d["rows"] = history.Recent();
+            island.Post(IslandWindow.Json().Serialize(d));
+        }
+
+        // vạch dưới icon khay: lấy phiên hoặc tuần, cái nào đã dùng nhiều hơn
+        void ShowLevel()
+        {
+            double used = -1;
+            if (last != null) foreach (var w in new[] { last.FiveHour, last.Week }) if (Dto(w) != null) used = Math.Max(used, Math.Round(w.Percent.Value));
+            if (used == shownLevel) return;
+            shownLevel = used;
+            var old = levelIcon;
+            try { levelIcon = used < 0 ? null : TrayIcon.Make(baseIcon, used); } catch { levelIcon = null; }
+            tray.Icon = levelIcon ?? baseIcon;
+            if (old != null) old.Dispose();
         }
 
         void PushHost()
@@ -213,6 +274,7 @@ namespace ClaudeIsland
             d["tokenRefresh"] = cfg.AllowTokenRefresh;
             d["notify"] = cfg.Notify;
             d["hasKey"] = cfg.HasSessionKey;
+            d["battery"] = SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline;
             d["status"] = Status();
             string j = new JavaScriptSerializer().Serialize(d);
             if (j != sentHost && island.Post(j)) sentHost = j;
@@ -244,6 +306,7 @@ namespace ClaudeIsland
                         && resetSeen.Add(w.Key + "|" + w.ResetsAt.Value.ToString("o"))) nextFetch = DateTime.Now;
             if (!fetching && DateTime.Now >= nextFetch) Fetch(false);
             PushUsage();
+            island.SyncFocus();
         }
 
         void Say(string s) { note = s; noteUntil = DateTime.Now.AddSeconds(8); PushUsage(); }
@@ -276,6 +339,7 @@ namespace ClaudeIsland
                 nextFetch = DateTime.Now.AddMinutes(cfg.RefreshMinutes);
                 Warn(r.FiveHour, "phiên 5 giờ"); Warn(r.Week, "tuần");
                 SaveCache();
+                history.Add(r, lastOkAt); PushHistory();
             }
             else if (r.RateLimited)
             {
@@ -306,6 +370,7 @@ namespace ClaudeIsland
 
         void OnPower(object s, PowerModeChangedEventArgs e)
         {
+            if (e.Mode == PowerModes.StatusChange) try { ui.BeginInvoke((Action)PushHost); } catch { } // cắm hoặc rút sạc
             if (e.Mode == PowerModes.Resume) try { ui.BeginInvoke((Action)(() => { var t = DateTime.Now.AddSeconds(20); nextFetch = t > rateUntil ? t : rateUntil; })); } catch { }
         }
 

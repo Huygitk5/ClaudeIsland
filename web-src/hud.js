@@ -7,6 +7,7 @@ import { clamp } from './util.js';
 import { brush } from './icons.js';
 import { METRICS, PLACES, PRESETS, read } from './metrics.js';
 import { TEMPLATES } from './templates.js';
+import { chart, hover, say } from './usage.js';
 
 const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const two = n => String(n).padStart(2, '0'), DOW = ['CN', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7'];
@@ -16,7 +17,7 @@ const opts = v => [['', 'Không hiện'], ...Object.entries(METRICS)].map(([k, n
 // một dòng trong cột danh mục bên trái, dùng chung cho bảng xây dựng và bảng cài đặt
 const item = (d, k, ic, n, on = '') => `<button role="tab" data-${d}="${k}" title="${n}" ${on}>${I[ic]}<span>${n}</span></button>`;
 // các mục của bảng cài đặt; mục có app = 1 chỉ có khi chạy trong app Windows
-const TABS = [['view', 'screen', 'Hiển thị'], ['data', 'gauge', 'Chỗ hiện số liệu'], ['city', 'nav', 'Địa điểm'], ['src', 'db', 'Dữ liệu Claude', 1], ['sys', 'power', 'Hệ thống', 1]];
+const TABS = [['view', 'screen', 'Hiển thị'], ['use', 'chart', 'Mức dùng', 1], ['data', 'gauge', 'Chỗ hiện số liệu'], ['city', 'nav', 'Địa điểm'], ['src', 'db', 'Dữ liệu Claude', 1], ['sys', 'power', 'Hệ thống', 1]];
 
 export class Hud {
   constructor(a) {
@@ -53,7 +54,7 @@ export class Hud {
     const u = a.usage, now = Date.now(); for (const e of this.bubs.values()) this.fill(e);
     const old = u && u.okAt && now - u.okAt > 45 * 6e4, H = u && u.okAt ? new Date(u.okAt) : null;
     const s = !u ? 'Đang nối với app' : u.sample ? 'Bản xem thử, số liệu Claude là mẫu' : H ? `${old ? 'Số cũ, lúc' : 'Số liệu lúc'} ${two(H.getHours())}:${two(H.getMinutes())}${u.source ? ' · ' + u.source : ''}` : u.error || 'Chưa có số liệu';
-    const key = s + (u && u.note || '') + (w && w.sample ? 1 : 0); if (key !== this.sk) { this.sk = key; $('#src').innerHTML = `<span class="${old || (u && u.error) ? 'warn' : ''}" title="${esc(u && (u.error || u.note))}">${esc(s)}${w && w.sample ? ' · thời tiết mẫu' : ''}</span>${a.hosted ? `<button aria-label="Làm mới số liệu" title="Làm mới số liệu">${I.refresh}</button>` : ''}`; const b = $('#src button'); if (b) b.onclick = () => { a.send('refresh'); a.reloadWx(); this.toast('Đang làm mới'); }; }
+    const key = s + (u && u.note || '') + (w && w.sample ? 1 : 0); if (key !== this.sk) { this.sk = key; const tx = `${esc(s)}${w && w.sample ? ' · thời tiết mẫu' : ''}`, cl = old || (u && u.error) ? 'warn' : ''; $('#src').innerHTML = `${a.hosted ? `<button class="lk ${cl}" title="${esc(u && (u.error || u.note)) || 'Xem mức dùng theo giờ và theo ngày'}"><span>${tx}</span></button>` : `<span class="${cl}">${tx}</span>`}${a.hosted ? `<button class="rf" aria-label="Làm mới số liệu" title="Làm mới số liệu">${I.refresh}</button>` : ''}`; const lk = $('#src .lk'); if (lk) lk.onclick = () => this.side === 'use' ? this.close() : this.openSet('use'); const b = $('#src .rf'); if (b) b.onclick = () => { a.send('refresh'); a.reloadWx(); this.toast('Đang làm mới'); }; }
   }
   // nhãn số liệu: mỗi chỗ được gắn có một nhãn, dựng lại khi đổi loại số liệu
   fill(e) {
@@ -69,6 +70,8 @@ export class Hud {
     const hide = this.off || (this.a.st.set.autohide && idle > 8 && !this.busy()); document.body.classList.toggle('quiet', hide);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), top = 1.2 * rem, tool = this.a.isle.tool;
     if (sel || tool) { const e = $('#selb'), w = e.offsetWidth, h = e.offsetHeight, d = $('#dockp'), left = d.offsetLeft + d.offsetWidth + rem * .8, low = Hh - h - rem * 1.2, [x, y] = tool ? [(left + W) / 2, 0] : sel; e.style.transform = `translate(${clamp(x - w / 2, left, Math.max(left, W - w - rem)).toFixed(1)}px,${(tool ? low : clamp(y + rem * 1.6, top, low)).toFixed(1)}px)`; }
+    // chấm nháy đổi cùng nhịp với khung hình 3D: hiệu ứng CSS chạy liên tục bắt máy ghép lại cả cửa sổ theo tần số màn hình (tới 240 lần mỗi giây)
+    for (const e of this.bubs.values()) { const o = e.dataset.m === 'status' && $('.dot', e); if (o) o.style.opacity = o.classList.contains('on') ? (.65 + .35 * Math.cos(performance.now() / 1400 * Math.PI * 2)).toFixed(2) : ''; }
     const seen = new Set(), wb = hide ? null : $('#wx').getBoundingClientRect(), used = wb ? [[wb.left, wb.top, wb.width, wb.height]] : [];
     for (const { id, m, x, y, ok, side } of L) {
       seen.add(id); let e = this.bubs.get(id); if (!e) { e = document.createElement('div'); e.className = 'bub no'; e.dataset.m = m; e.mini = id[0] === 'i'; $('#bubs').append(e); this.bubs.set(id, e); this.fill(e); } else if (e.dataset.m !== m) { e.dataset.m = m; this.fill(e); }
@@ -177,6 +180,7 @@ export class Hud {
   }
   // app báo cài đặt vừa đổi: vẽ lại mục đang xem, giữ chỗ cuộn
   hostChanged() { if (!['view', 'src', 'sys'].includes(this.side)) return; const t = $('#side .pb').scrollTop; this.openSet(this.side); $('#side .pb').scrollTop = t; }
+  histChanged() { if (this.side === 'use') { const t = $('#side .pb').scrollTop, o = $('#side details'), was = o && o.open; this.openSet('use'); $('#side .pb').scrollTop = t; if (was) $('#side details').open = true; } }
   openCity(first) {
     if (first && this.side === 'data') { this.after = () => this.openCity(true); return; }
     const c = this.a.st.set.city, s = this.open('city', first ? 'Chưa lấy được vị trí, đảo của bạn ở đâu?' : 'Địa điểm', `<p class="sub">Trời trên đảo sẽ theo thời tiết và giờ của nơi này.</p><button id="here" class="wide" aria-pressed="${!!this.a.st.set.auto}">${I.nav}<span>Vị trí hiện tại<small></small></span></button><form><input id="cq" type="search" placeholder="Tìm đường, phường, thành phố" autocomplete="off" aria-label="Tìm địa điểm"><button aria-label="Tìm">${I.search}</button></form>${this.a.hosted ? `<button id="winl" class="wide" ${c && c.src === "gps" ? "hidden" : ""}>Bật định vị Windows để có địa chỉ chính xác</button>` : ""}<div id="cl" class="list"></div>`, first), L = $('#cl');
@@ -188,15 +192,20 @@ export class Hud {
   openSet(k = this.last || 'view') {
     this.last = k; const a = this.a, z = a.st.set, h = a.host || {}, seg = (n, v, o, c = o.length) => `<div class="seg" data-n="${n}" style="--c:${c}">${o.map(([k, l]) => `<button data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div>`, tg = (id, l, v, sub = '') => `<label class="tg"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" id="${id}" ${v ? 'checked' : ''}><i></i></label>`;
     const P = {
-      view: () => `<h3>Đồ họa</h3>${seg('quality', z.quality, [['nhe', 'Nhẹ máy'], ['vua', 'Cân bằng'], ['cao', 'Đẹp nhất']])}<div class="tgs">${tg('s-fs', 'Toàn màn hình', a.isFull, 'Phím F11, Esc để thoát')}${tg('s-ah', 'Tự ẩn bảng khi không dùng', z.autohide, 'Chỉ còn hòn đảo sau 8 giây')}${a.hosted ? tg('s-tm', 'Luôn nổi trên cửa sổ khác', a.topmost) : ''}</div><h3>Xem thử thời tiết</h3>${seg('demoWx', z.demoWx, [['', 'Thật'], ['clear', 'Quang'], ['cloud', 'Âm u'], ['rain', 'Mưa'], ['storm', 'Dông'], ['fog', 'Sương'], ['snow', 'Tuyết']], 4)}<div class="btr"><button class="btn" id="s-hide" title="Chỉ ngắm đảo. Bấm H lần nữa để hiện lại">Ẩn các bảng (H)</button><button class="btn" id="s-home" title="Đưa máy quay về chỗ cũ">Về góc ban đầu (Home)</button></div>`,
+      view: () => `<h3>Đồ họa</h3>${seg('quality', z.quality, [['nhe', 'Nhẹ máy'], ['vua', 'Cân bằng'], ['cao', 'Đẹp nhất']])}<div class="tgs">${tg('s-fs', 'Toàn màn hình', a.isFull, 'Phím F11, Esc để thoát')}${tg('s-ah', 'Tự ẩn bảng khi không dùng', z.autohide, 'Chỉ còn hòn đảo sau 8 giây')}${a.hosted ? tg('s-tm', 'Luôn nổi trên cửa sổ khác', a.topmost) : ''}${a.hosted ? tg('s-bt', 'Nhẹ máy khi dùng pin', z.saver, a.low ? 'Đang bật vì máy chạy pin' : 'Cắm sạc là về mức đã chọn') : ''}</div><h3>Xem thử thời tiết</h3>${seg('demoWx', z.demoWx, [['', 'Thật'], ['clear', 'Quang'], ['cloud', 'Âm u'], ['rain', 'Mưa'], ['storm', 'Dông'], ['fog', 'Sương'], ['snow', 'Tuyết']], 4)}<div class="btr"><button class="btn" id="s-hide" title="Chỉ ngắm đảo. Bấm H lần nữa để hiện lại">Ẩn các bảng (H)</button><button class="btn" id="s-home" title="Đưa máy quay về chỗ cũ">Về góc ban đầu (Home)</button></div>`,
       src: () => `<h3>Cập nhật mỗi</h3>${seg('minutes', String(h.minutes), [['5', '5 phút'], ['10', '10 phút'], ['15', '15 phút'], ['30', '30 phút']])}<h3>Nguồn dữ liệu</h3>${seg('source', h.source, [['auto', 'Tự động'], ['claudecode', 'Claude Code'], ['web', 'claude.ai']])}<div class="tgs">${tg('s-tk', 'Tự làm mới đăng nhập Claude Code', h.tokenRefresh, 'Tắt đi thì cần mở Claude Code khi token hết hạn')}</div><div class="kv"><span>sessionKey claude.ai: ${h.hasKey ? 'đã lưu' : 'chưa nhập'}</span>${h.hasKey ? '<button class="btn" data-s="clearkey">Xóa</button>' : ''}<button class="btn" data-s="sessionkey">${h.hasKey ? 'Đổi…' : 'Nhập…'}</button></div>${(h.status || []).length ? `<h3>Tình trạng</h3><ul class="st">${h.status.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`,
-      sys: () => `<div class="tgs">${tg('s-as', 'Khởi động cùng Windows', a.autostart)}${tg('s-nt', 'Báo khi dùng tới 75% và 90%', h.notify)}</div><div class="btr"><button class="btn" data-s="usagepage">Mở trang Usage</button><button class="btn bad" data-s="quit">Thoát Claude Island</button></div><p class="hint">Nút X ở góc cửa sổ chỉ ẩn đảo, app vẫn ở khay hệ thống. Bấm Thoát để tắt hẳn.</p>`,
+      use: () => {
+        const u = a.usage || {}, now = Date.now(), R = a.hist || [], card = (w, five) => { const used = w ? Math.round(100 - w.left) : null, lv = !w ? '' : w.left <= 10 ? 'r' : w.left <= 25 ? 'o' : ''; return `<div class="uc"><span>${five ? 'Phiên 5 giờ' : 'Quota tuần'}</span><b>${used === null ? '--' : used + '%'}</b><div class="bar ${five ? 'g' : 'b'} ${lv}"><i style="width:${used || 0}%"></i></div><p>${say(R, w, now, five)}</p></div>`; };
+        return `<div class="ucs">${card(u.five, true)}${card(u.week, false)}</div>${seg('span', this.span || 'day', [['day', '24 giờ'], ['week', '7 ngày']])}<div id="uch"></div>${R.length < 12 ? '<p class="hint">App bắt đầu ghi lịch sử từ bản này, biểu đồ sẽ đầy dần.</p>' : ''}`;
+      },
+      sys: () => `<div class="tgs">${tg('s-as', 'Khởi động cùng Windows', a.autostart)}${tg('s-nt', 'Báo khi dùng tới 75% và 90%', h.notify)}</div><div class="btr"><button class="btn" data-s="usagepage">Mở trang Usage</button><button class="btn bad" data-s="quit">Thoát Claude Island</button></div><h3>Sao lưu đảo</h3><div class="btr"><button class="btn" id="s-ex">Xuất ra file…</button><button class="btn" data-s="import">Nhập từ file…</button></div><p class="hint">File gồm đảo, các bản bạn đã lưu và chỗ hiện số liệu, không kèm vị trí của bạn.</p><p class="hint">Nút X ở góc cửa sổ chỉ ẩn đảo, app vẫn ở khay hệ thống. Bấm Thoát để tắt hẳn.</p>`,
     };
     const s = this.open(k, TABS.find(t => t[0] === k)[2], P[k]());
-    s.querySelectorAll('.seg').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (g.dataset.n === 'quality') a.quality(b.dataset.v); else if (g.dataset.n === 'demoWx') { z.demoWx = b.dataset.v; a.save(); } else a.send(g.dataset.n, { value: b.dataset.v }); }; });
+    s.querySelectorAll('.seg').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (g.dataset.n === 'quality') a.quality(b.dataset.v); else if (g.dataset.n === 'span') { this.span = b.dataset.v; draw(); } else if (g.dataset.n === 'demoWx') { z.demoWx = b.dataset.v; a.save(); } else a.send(g.dataset.n, { value: b.dataset.v }); }; });
     const sw = (id, f) => { const e = $('#' + id); if (e) e.onchange = () => f(e.checked); };
+    const draw = () => { const n = Date.now(), R = a.hist || [], m = this.span || 'day'; $('#uch').innerHTML = chart(R, m, n); hover($('#uch'), R, m, n); }; if (k === 'use') draw(); if (k === 'sys') $('#s-ex').onclick = () => a.exportIsle();
     if (k === 'view') { $('#s-hide').onclick = () => this.toggle(); $('#s-home').onclick = () => a.home(); }
-    sw('s-fs', () => a.full()); sw('s-ah', v => { z.autohide = v; a.save(); }); sw('s-tm', v => { a.topmost = v; a.send('topmost', { value: v }); }); sw('s-as', v => { a.autostart = v; a.send('autostart', { value: v }); }); sw('s-nt', v => { h.notify = v; a.send('notify', { value: v }); }); sw('s-tk', v => { h.tokenRefresh = v; a.send('tokenrefresh', { value: v }); });
+    sw('s-fs', () => a.full()); sw('s-bt', v => { z.saver = v; a.save(); a.resize(); }); sw('s-ah', v => { z.autohide = v; a.save(); }); sw('s-tm', v => { a.topmost = v; a.send('topmost', { value: v }); }); sw('s-as', v => { a.autostart = v; a.send('autostart', { value: v }); }); sw('s-nt', v => { h.notify = v; a.send('notify', { value: v }); }); sw('s-tk', v => { h.tokenRefresh = v; a.send('tokenrefresh', { value: v }); });
     s.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { if (b.dataset.s === 'quit') a.flush(); a.send(b.dataset.s); }; });
   }
 }

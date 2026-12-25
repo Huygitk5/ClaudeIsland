@@ -37,8 +37,10 @@ Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và 
   - *Sửa đồ:* bấm vào vật rồi kéo để dời; `R` `E` xoay, `+` `-` đổi cỡ, `V` đổi kiểu, `D` nhân bản, `Delete` xóa, `PageUp` `PageDown` nâng hạ, phím mũi tên dịch từng chút. **Xóa nhanh:** quét chuột qua các món.
   - `Ctrl+Z` hoàn tác, `Ctrl+Y` làm lại, `H` đóng hoặc mở cột món. Nút thùng rác (**Dọn đảo**) để dọn đồ hoặc về đảo ban đầu.
 - Số quota trên bảng là phần **đã dùng**.
+- **Mức dùng:** bấm dòng "Số liệu lúc…" ở góc phải dưới, hoặc Cài đặt → **Mức dùng**. Có dự đoán lúc hết quota (theo tốc độ 90 phút gần nhất với phiên, 2 ngày gần nhất với tuần), biểu đồ 24 giờ và 7 ngày. App chỉ ghi được lúc đang chạy.
+- **Sao lưu đảo:** Cài đặt → **Hệ thống** → **Xuất ra file** hoặc **Nhập từ file**. File không kèm vị trí của bạn.
 - Góc phải trên chỉ có ba nút: cài đặt, thu nhỏ, đóng. `H` ẩn/hiện bảng. Kéo mép trên để dời cửa sổ, kéo cạnh để đổi cỡ.
-- Icon khay: chuột trái mở/ẩn đảo, chuột phải ra menu (mở đảo, làm mới, cài đặt, khởi động cùng Windows, thoát). Khi tự khởi động, app chỉ nằm ở khay. Mọi cài đặt nằm trong bảng bánh răng của đảo, chia theo mục: Hiển thị, Chỗ hiện số liệu, Địa điểm, Dữ liệu Claude, Hệ thống.
+- Icon khay có vạch mức dùng, lấy phiên hoặc tuần, cái nào đã dùng nhiều hơn: xanh, vàng từ 75%, đỏ từ 90%. Chuột trái mở/ẩn đảo, chuột phải ra menu (mở đảo, làm mới, cài đặt, khởi động cùng Windows, thoát). Khi tự khởi động, app chỉ nằm ở khay. Mọi cài đặt nằm trong bảng bánh răng của đảo, chia theo mục: Hiển thị, Mức dùng, Chỗ hiện số liệu, Địa điểm, Dữ liệu Claude, Hệ thống.
 
 ## Dữ liệu
 
@@ -46,7 +48,7 @@ Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và 
 - **Thời tiết:** [Open-Meteo](https://open-meteo.com/), CC BY 4.0, miễn phí cho mục đích phi thương mại. Tọa độ gửi đi được làm tròn khoảng 1 km.
 - **Địa chỉ:** Nominatim, © OpenStreetMap contributors. App gửi tọa độ chính xác của máy, và chỉ hỏi lại khi đã dời hơn 80 m. Dịch vụ công cộng này có [chính sách sử dụng](https://operations.osmfoundation.org/policies/nominatim/): tối đa 1 yêu cầu mỗi giây cho toàn bộ người dùng của app, phải tự xưng tên app, ghi nguồn, không gợi ý theo từng chữ, không tra hàng loạt. Dùng cá nhân thì ổn; nếu phát hành rộng, hãy chuyển sang máy chủ riêng hoặc dịch vụ trả phí.
 - **Khi không có định vị:** [BigDataCloud](https://www.bigdatacloud.com/) ước lượng thành phố theo địa chỉ IP.
-- Cấu hình và đảo lưu ở `%APPDATA%\ClaudeIsland` (`config.json`, `island.json`).
+- Cấu hình và đảo lưu ở `%APPDATA%\ClaudeIsland` (`config.json`, `island.json`, lịch sử mức dùng 35 ngày ở `history.csv`).
 - Trang 3D không nhận được token hay sessionKey, chỉ nhận phần trăm và giờ đặt lại.
 
 ## Cấu trúc
@@ -54,7 +56,8 @@ Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và 
 ```
 src/App.cs           icon khay, lấy số liệu, cài đặt
 src/IslandWindow.cs  cửa sổ đảo (WebView2) và cầu nối với trang 3D
-src/Data/            đọc mức dùng Claude, nhận biết Claude Code đang chạy
+src/TrayIcon.cs      icon khay có vạch mức dùng
+src/Data/            lịch sử mức dùng, đọc mức dùng Claude, nhận biết Claude Code đang chạy
 web-src/        mã nguồn đảo 3D (Three.js)
 web/            bản đã đóng gói, build.cmd chép vào app\
 lib/webview2/   Microsoft WebView2 SDK 1.0.3856.49

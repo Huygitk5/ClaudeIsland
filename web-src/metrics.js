@@ -7,7 +7,7 @@ const short = ms => { const m = Math.max(0, Math.ceil(ms / 6e4)); return m >= 14
 export const METRICS = { five: 'Phiên 5 giờ', week: 'Quota tuần', fiveReset: 'Giờ đặt lại phiên', weekReset: 'Giờ đặt lại tuần', status: 'Claude đang làm gì' };
 export const PLACES = [['light', 'Hải đăng', 'đèn sáng tối theo mức còn lại'], ['lake', 'Hồ nước', 'nước đầy vơi theo mức còn lại'], ['ship', 'Con tàu', 'càng gần bến là càng sắp hết'], ['robot', 'Robot', 'nói số liệu bằng lời']];
 export const PRESETS = [['Kiểu quen thuộc', { light: 'five', lake: 'week', ship: 'weekReset', robot: 'status' }], ['Gọn: robot và tàu', { robot: 'five', ship: 'week' }], ['Không hiện gì', {}]];
-export const validMap = o => o && typeof o === 'object' ? Object.fromEntries(PLACES.map(([k]) => [k, METRICS[o[k]] ? o[k] : ''])) : null;
+export const validMap = o => o && typeof o === 'object' ? Object.fromEntries(PLACES.map(([k]) => [k, Object.hasOwn(METRICS, o[k]) ? o[k] : ''])) : null;
 
 const HUE = { ok: '#41dc9c', wk: '#47a8ff', o: '#ffb13d', r: '#ff6352', off: '#93a4c4' };
 // {title, text, used (0..100 hoặc null), left (0..1), lv, hue, ok}

@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.6.0
+
+- **Đỡ tốn card đồ họa:** khi bạn dùng app khác, đảo chỉ vẽ 12 hình mỗi giây. Bấm vào hoặc rê chuột qua đảo thì mượt lại ngay.
+- **Nhẹ máy khi dùng pin:** tự chuyển sang đồ họa nhẹ, cắm sạc là về mức đã chọn. Tắt được trong Cài đặt → Hiển thị.
+- **Mức dùng:** mục mới trong Cài đặt, hoặc bấm dòng "Số liệu lúc…" ở góc dưới. Có dự đoán lúc hết quota, biểu đồ 24 giờ và 7 ngày.
+- **Xuất, nhập đảo ra file** trong Cài đặt → Hệ thống. Nhập đảo mới thì đảo đang có được tự lưu lại.
+- **Icon khay có vạch mức dùng:** xanh, vàng khi đã dùng từ 75%, đỏ từ 90%.
+- File lưu đảo bị hỏng thì app tự lấy bản liền trước.
+
 ## 0.5.0
 
 - **Bảng xây dựng chuyển sang bên trái:** một cột danh mục hẹp, bấm danh mục nào thì các món của danh mục đó mở ra bên cạnh, bấm lại thì thu gọn. Đảo tự dời sang phần trống nên không bị bảng che.
