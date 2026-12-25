@@ -15,7 +15,7 @@ export default async u => {
   await c('#b-set');
   if (small) await c('[data-tab=use]');
   else {
-    await ev(`${T}.hud.close()`);
+    await ev(`${T}.hud.settings.close()`);
     await run(1);
     await c('#src .lk');
   }
@@ -147,7 +147,7 @@ export default async u => {
   };
   await ev(`window.__post({type:'import',data:${JSON.stringify(JSON.stringify(evil))}})`);
   await run(2);
-  await ev(`${T}.hud.build('tpl')`);
+  await ev(`${T}.hud.dock.open('tpl')`);
   await u.sleep(300);
   ok(
     'file phá hoại: chỉ nhận món hợp lệ, không chạy mã',

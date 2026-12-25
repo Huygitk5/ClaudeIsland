@@ -13,9 +13,9 @@ export default async u => {
     await click(p[0], p[1]);
     await run(3);
   };
-  const pane = () => ev('return window.__isle.hud.pane'),
+  const pane = () => ev('return window.__isle.hud.dock.pane'),
     n = () => ev('return window.__isle.isle.items.length'),
-    menu = () => ev('return window.__isle.hud.menu'),
+    menu = () => ev(`return window.__isle.hud.dock.on?'build':'home'`),
     q = s => ev('return ' + s);
   await c('#menu');
   ok('mở xây dựng: chỉ có cột danh mục', !(await pane()) && (await menu()) === 'build');
@@ -116,7 +116,7 @@ export default async u => {
   ok(
     'app trả lời: vẫn ở mục Dữ liệu, 30 phút',
     await q(
-      `window.__isle.hud.side==='src'&&document.querySelector('[data-n=minutes] [aria-pressed=true]').dataset.v==='30'`,
+      `window.__isle.hud.settings.side==='src'&&document.querySelector('[data-n=minutes] [aria-pressed=true]').dataset.v==='30'`,
     ),
   );
   await c('[data-tab=sys]');
@@ -130,11 +130,11 @@ export default async u => {
   ok('xem thử tuyết', await q(`window.__isle.st.set.demoWx==='snow'`));
   await c('[data-tab=data]');
   await c('#pre [data-i="1"]');
-  ok('đổi mẫu số liệu', await q(`window.__isle.hud.side==='data'&&!!window.__isle.st.set.mt`));
+  ok('đổi mẫu số liệu', await q(`window.__isle.hud.settings.side==='data'&&!!window.__isle.st.set.mt`));
   await c('#gob');
   ok(
     'mở thẳng nhóm Bảng số liệu',
-    (await pane()) && (await q(`window.__isle.hud.cat==='gauge'&&document.querySelector('#side').hidden`)),
+    (await pane()) && (await q(`window.__isle.hud.dock.cat==='gauge'&&document.querySelector('#side').hidden`)),
   );
   await key('b');
   ok('B thoát', (await menu()) === 'home');

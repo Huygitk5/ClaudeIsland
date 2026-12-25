@@ -40,7 +40,7 @@ export default async u => {
   await run(3);
   ok(
     'bấm cài đặt thì các bảng hiện lại',
-    await q(`!document.body.classList.contains('quiet')&&window.__isle.hud.side==='view'`),
+    await q(`!document.body.classList.contains('quiet')&&window.__isle.hud.settings.side==='view'`),
   );
   await key('Escape');
   await key('h');
@@ -52,10 +52,7 @@ export default async u => {
   await c('#menu');
   await ev(`window.__isle.cam.position.set(20,20,20)`);
   await c('[data-c=view]');
-  ok(
-    'về góc ban đầu khi đang xây',
-    await q(`Math.abs(window.__isle.cam.position.x-5.2)<1&&window.__isle.hud.menu==='build'`),
-  );
+  ok('về góc ban đầu khi đang xây', await q(`Math.abs(window.__isle.cam.position.x-5.2)<1&&window.__isle.hud.dock.on`));
   await c('[data-t=tree]');
   await run(60);
   await u.sleep(1200);

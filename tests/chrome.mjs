@@ -12,7 +12,9 @@ const [, , name, size, portText] = process.argv;
 const [W, H] = size.split('x').map(Number);
 const port = +portText;
 const here = path.dirname(fileURLToPath(import.meta.url));
-const web = path.join(here, '..', 'web');
+const web = process.env.WEB || path.join(here, '..', 'web');
+// kịch bản có thể tự đưa ra đảo đã lưu (state) và mã chạy trước trang (before)
+const scene = await import(pathToFileURL(path.join(here, 'browser', name + '.mjs')));
 const shots = process.env.SHOTS;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -72,6 +74,15 @@ setTimeout(() => {
   finish(2);
 }, 85000);
 
+const FIRST_STATE = {
+  v: 2,
+  set: {
+    auto: false,
+    city: { name: 'Hà Nội', lat: 21.03, lon: 105.85 },
+    mt: { light: 'five', lake: 'week', robot: 'status' },
+    demoWx: 'clear',
+  },
+};
 // chạy trong trang trước mã của đảo: đóng vai app Windows, ghi lại mọi lệnh trang gửi đi vào __sent
 const FAKE_APP = `
 window.__manual = 1;
@@ -81,7 +92,7 @@ window.__sent = [];
   const post = m => listeners.forEach(f => f({ data: JSON.stringify(m) }));
   window.__post = post;
   window.__host = { type: 'host', autostart: true, topmost: false, source: 'auto', minutes: 10, tokenRefresh: true, notify: true, hasKey: true, status: ['Nguồn: Claude Code', 'Lần cuối: 14:05', 'Lần tới: 14:15'] };
-  const first = { v: 2, set: { auto: false, city: { name: 'Hà Nội', lat: 21.03, lon: 105.85 }, mt: { light: 'five', lake: 'week', robot: 'status' }, demoWx: 'clear' } };
+  const first = ${JSON.stringify(scene.state || FIRST_STATE)};
   const webview = {
     addEventListener: (t, f) => listeners.push(f),
     postMessage(s) {
@@ -143,7 +154,7 @@ try {
   await cdp('Runtime.enable');
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
-  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_APP });
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_APP + (scene.before || '') });
   await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/` });
   for (let i = 0; i < 150 && !(await ev('return !!window.__isle')); i++) await sleep(200);
   await ev(
@@ -178,7 +189,7 @@ try {
     },
     key: k => ev(`dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(k)},bubbles:true}));`),
   };
-  await (await import(pathToFileURL(path.join(here, 'browser', name + '.mjs')))).default(page);
+  await scene.default(page);
   if (errors.length) {
     console.log('FAIL trang báo lỗi:', errors);
     process.exitCode = 1;

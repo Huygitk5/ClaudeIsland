@@ -21,7 +21,7 @@ export default async u => {
     const a = await tua();
     await f();
     ok('tua rồi đóng bằng ' + n, a && (await q(`${T}.api.shift===0&&document.querySelector('#fc').hidden`)));
-    await ev(`${T}.hud.close();${T}.hud.home();${T}.hud.off=false`);
+    await ev(`${T}.hud.settings.close();${T}.hud.dock.close();${T}.hud.off=false`);
     await run(1);
   }
   await c('#b-set');

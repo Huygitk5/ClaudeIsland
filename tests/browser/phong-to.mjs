@@ -4,7 +4,7 @@ export default async u => {
   const { ok, done } = check();
   const build = process.env.BUILD;
   if (build) {
-    await ev(`window.__isle.hud.build('house')`);
+    await ev(`window.__isle.hud.dock.open('house')`);
     await run(60);
   }
   const wheel = async (x, y, d, n) => {

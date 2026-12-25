@@ -13,6 +13,7 @@ const JOBS = [
   ['thanh nút', ['chrome.mjs', 'thanh-nut', '1190x670']],
   ['phóng to theo con trỏ', ['chrome.mjs', 'phong-to', '1280x720']],
   ['phóng to khi đang xây', ['chrome.mjs', 'phong-to', '1280x720'], { BUILD: '1' }],
+  ['lần đầu mở, địa điểm, bản lưu, phím tắt', ['chrome.mjs', 'lan-dau', '1280x720']],
   ['tua thời gian, xem thử thời tiết', ['chrome.mjs', 'thoi-gian', '1190x670']],
   ['mức dùng, sao lưu 1647x953', ['chrome.mjs', 'muc-dung-va-sao-luu', '1647x953']],
   ['mức dùng, sao lưu 700x450', ['chrome.mjs', 'muc-dung-va-sao-luu', '700x450']],
