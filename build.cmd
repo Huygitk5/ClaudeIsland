@@ -69,6 +69,7 @@ echo CHU Y: web-src\ da doi nhung web\ van la ban cu, dao se khong co thay doi d
 echo Cai Node.js roi chay:  cd web-src  /  npm install  /  npm run build
 echo.
 if defined CI_MODE exit /b 1
+pause
 exit /b 0
 
 :fail
