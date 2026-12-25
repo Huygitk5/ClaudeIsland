@@ -1,5 +1,6 @@
 import { check } from '../check.mjs';
-import { pace, say, segs, days, chart } from '../../web-src/data/usage.js';
+import { days, pace, say, segs } from '../../web-src/data/usage.js';
+import { chart } from '../../web-src/ui/usage-chart.js';
 const { ok, done } = check(),
   M = 6e4,
   H = 60 * M,

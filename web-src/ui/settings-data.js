@@ -27,7 +27,8 @@ export function openData(settings, k, hot) {
 ${places.join('')}
 <h3>Gắn lên món bạn đặt</h3>
 ${items.join('')}
-<p class="sub">${marked.length ? 'Muốn thêm' : 'Chưa có món nào'}: vào Xây dựng đảo, bấm chọn một món rồi chọn số liệu trên thanh công cụ. Nhóm Bảng số liệu có cột pin, nhiệt kế, đồng hồ cát đầy vơi theo mức thật.</p>
+<p class="sub">${marked.length ? 'Muốn thêm' : 'Chưa có món nào'}: vào Xây dựng đảo, bấm chọn một món rồi chọn số liệu trên thanh công cụ.
+Nhóm Bảng số liệu có cột pin, nhiệt kế, đồng hồ cát đầy vơi theo mức thật.</p>
 <button class="wide" id="gob">Mở nhóm Bảng số liệu</button>`,
     map ? {} : { title: 'Bạn muốn xem số liệu Claude ở đâu?', solo: true },
   );

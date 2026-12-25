@@ -1,8 +1,8 @@
 // Lớp giao diện phủ lên đảo: ô giờ và thời tiết, thanh nút, dòng nguồn số liệu, và khung chứa các bảng.
 import { kind, wname } from '../data/weather.js';
-import { clamp } from '../util.js';
+import { DOW, clamp } from '../util.js';
 import { Dock } from './dock.js';
-import { $, DOW, esc, two } from './dom.js';
+import { $, esc, two } from './dom.js';
 import { Forecast } from './forecast.js';
 import { I, pic, wicon } from './icons.js';
 import { Labels } from './labels.js';

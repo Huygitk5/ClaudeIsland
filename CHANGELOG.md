@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành
+
+- **Mã nguồn được sắp xếp lại:** định dạng thống nhất, kho món chia theo loại, các file dài tách theo việc. Đảo và giao diện giữ nguyên.
+- Mục **Tìm món** xếp các món cùng loại liền nhau.
+- Bài kiểm tra tự động nằm trong repo; `build.cmd` tự đóng gói lại khi `web-src/` đã đổi.
+
 ## 0.6.0
 
 - **Đỡ tốn card đồ họa:** khi bạn dùng app khác, đảo chỉ vẽ 12 hình mỗi giây. Bấm vào hoặc rê chuột qua đảo thì mượt lại ngay.

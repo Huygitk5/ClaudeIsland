@@ -1,6 +1,7 @@
 // Bảng dự báo thời tiết và thanh tua thời gian.
 import { kind, wname } from '../data/weather.js';
-import { $, DOW, esc, two } from './dom.js';
+import { DOW } from '../util.js';
+import { $, esc, two } from './dom.js';
 import { wicon } from './icons.js';
 
 export class Forecast {

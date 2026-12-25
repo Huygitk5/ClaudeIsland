@@ -3,7 +3,6 @@ import { METRICS } from '../data/metrics.js';
 import { I } from './icons.js';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-export const DOW = ['CN', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7'];
 
 export const $ = (s, root = document) => root.querySelector(s);
 // mọi chữ lấy từ mạng hoặc từ file đều phải qua đây trước khi ghép vào HTML

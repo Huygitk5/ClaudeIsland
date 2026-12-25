@@ -1,5 +1,6 @@
 import * as T from 'three';
 
+export const DOW = ['CN', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7'];
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => {
@@ -161,7 +162,11 @@ export function toy(o) {
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute float aGlow; attribute float aSway; varying float vGlow; varying vec3 vWN; varying float vWY; uniform float uTime, uWind;',
+        `#include <common>
+        attribute float aGlow, aSway;
+        varying float vGlow, vWY;
+        varying vec3 vWN;
+        uniform float uTime, uWind;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -178,7 +183,10 @@ export function toy(o) {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying float vGlow; varying vec3 vWN; varying float vWY; uniform float uNight, uSnow;',
+        `#include <common>
+        varying float vGlow, vWY;
+        varying vec3 vWN;
+        uniform float uNight, uSnow;`,
       )
       .replace(
         '#include <color_fragment>',

@@ -59,10 +59,24 @@ src/IslandWindow.cs  cửa sổ đảo (WebView2) và cầu nối với trang 3D
 src/TrayIcon.cs      icon khay có vạch mức dùng
 src/Data/            lịch sử mức dùng, đọc mức dùng Claude, nhận biết Claude Code đang chạy
 web-src/        mã nguồn đảo 3D (Three.js)
+  main.js         khởi động, nối các phần, vòng vẽ
+  store.js        trạng thái được lưu; host.js: cầu nối với app Windows
+  world/          cảnh 3D: đất, biển, trời theo giờ, đèn, hiệu ứng, máy quay
+  items/          kho món, mỗi loại một file (cay.js, nha.js, con-vat.js…)
+  editor/         đặt món, vẽ địa hình, mẫu đảo, các bản đã lưu
+  input/          chuột, lăn chuột, phím tắt
+  data/           thời tiết, vị trí, số liệu và lịch sử mức dùng
+  ui/, styles/    các bảng và kiểu dáng của chúng
 web/            bản đã đóng gói, build.cmd chép vào app\
+tests/          bài kiểm tra tự động (cần Chrome hoặc Edge)
+tools/          việc phụ cho build.cmd
 lib/webview2/   Microsoft WebView2 SDK 1.0.3856.49
 ```
 
-Sửa đảo: `cd web-src`, `npm install`, `npm run build`, rồi chạy lại `build.cmd`. Mở `web/index.html` bằng trình duyệt để xem với số liệu mẫu.
+Sửa đảo: `cd web-src`, `npm install` (một lần), sửa xong thì chạy lại `build.cmd`, nó tự đóng gói khi thấy `web-src/` đã đổi. `npm test` để kiểm tra, `npm run format` để định dạng lại code.
+
+Thêm một món: thêm một khối `def(…)` vào file đúng loại trong `web-src/items/`, theo mẫu các món có sẵn.
+
+Mở `web/index.html` bằng trình duyệt để xem với số liệu mẫu.
 
 Thư viện: three.js (MIT), Lucide (ISC), Microsoft WebView2 (giấy phép của Microsoft).

@@ -1,7 +1,8 @@
 // Mục Mức dùng: hai ô phiên và tuần kèm dự đoán, biểu đồ 24 giờ và 7 ngày.
-import { chart, hover, say } from '../data/usage.js';
+import { say } from '../data/usage.js';
 import { onSegment, segment } from './controls.js';
 import { $ } from './dom.js';
+import { chart, hover } from './usage-chart.js';
 
 const SPANS = [
   ['day', '24 giờ'],
