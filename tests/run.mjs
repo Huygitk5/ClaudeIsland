@@ -18,24 +18,43 @@ const JOBS = [
   ['mức dùng, sao lưu 700x450', ['chrome.mjs', 'muc-dung-va-sao-luu', '700x450']],
 ];
 const want = process.argv.slice(2);
-const queue = JOBS.map((job, i) => [...job.slice(0, 2), job[2] || {}, 9700 + i * 10]).filter(([name, args]) => !want.length || want.some(w => (name + args.join(' ')).includes(w)));
+const queue = JOBS.map((job, i) => [...job.slice(0, 2), job[2] || {}, 9700 + i * 10]).filter(
+  ([name, args]) => !want.length || want.some(w => (name + args.join(' ')).includes(w)),
+);
 
 let failed = 0;
 const runOne = ([name, [file, ...args], env, port]) =>
   new Promise(resolve => {
     const t0 = Date.now();
     let out = '';
-    const p = spawn(process.execPath, [path.join(here, file), ...args, String(port)], { env: { ...process.env, ...env } });
+    const p = spawn(process.execPath, [path.join(here, file), ...args, String(port)], {
+      env: { ...process.env, ...env },
+    });
     for (const s of [p.stdout, p.stderr]) s.on('data', d => (out += d));
     p.on('close', code => {
       const good = !code && out.includes('TẤT CẢ ĐẠT');
       if (!good) failed++;
-      console.log(good ? 'đạt ' : 'HỎNG', name, `(${(out.match(/^ok /gm) || []).length} mục, ${((Date.now() - t0) / 1000).toFixed(0)} giây)`);
-      if (!good) console.log(out.split('\n').filter(l => l && !l.startsWith('ok ')).map(l => '     ' + l).join('\n'));
+      console.log(
+        good ? 'đạt ' : 'HỎNG',
+        name,
+        `(${(out.match(/^ok /gm) || []).length} mục, ${((Date.now() - t0) / 1000).toFixed(0)} giây)`,
+      );
+      if (!good)
+        console.log(
+          out
+            .split('\n')
+            .filter(l => l && !l.startsWith('ok '))
+            .map(l => '     ' + l)
+            .join('\n'),
+        );
       resolve();
     });
   });
 // bốn bài cùng lúc là vừa sức card đồ họa liền
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await runOne(queue.shift()); }));
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    while (queue.length) await runOne(queue.shift());
+  }),
+);
 console.log(failed ? `\n${failed} bài hỏng` : '\nTẤT CẢ ĐẠT');
 process.exit(failed ? 1 : 0);

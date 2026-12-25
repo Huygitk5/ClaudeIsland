@@ -31,7 +31,9 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   fs.readFile(path.join(web, url === '/' ? 'index.html' : url), (err, body) => {
-    res.writeHead(err ? 404 : 200, { 'content-type': TYPES[path.extname(url)] || (url === '/' ? 'text/html' : 'application/octet-stream') });
+    res.writeHead(err ? 404 : 200, {
+      'content-type': TYPES[path.extname(url)] || (url === '/' ? 'text/html' : 'application/octet-stream'),
+    });
     res.end(err ? undefined : body);
   });
 });
@@ -40,7 +42,16 @@ server.listen(port, '127.0.0.1');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'claude-island-test-'));
 const browser = spawn(
   chrome,
-  ['--headless=new', `--remote-debugging-port=${port + 1}`, `--user-data-dir=${profile}`, `--window-size=${W},${H}`, '--no-first-run', '--use-angle=d3d11', '--enable-unsafe-swiftshader', 'about:blank'],
+  [
+    '--headless=new',
+    `--remote-debugging-port=${port + 1}`,
+    `--user-data-dir=${profile}`,
+    `--window-size=${W},${H}`,
+    '--no-first-run',
+    '--use-angle=d3d11',
+    '--enable-unsafe-swiftshader',
+    'about:blank',
+  ],
   { stdio: 'ignore' },
 );
 
@@ -115,13 +126,19 @@ try {
       ws.send(JSON.stringify({ id, method, params }));
     });
   const ev = async code => {
-    const r = await cdp('Runtime.evaluate', { expression: `(async()=>{${code}})()`, awaitPromise: true, returnByValue: true });
+    const r = await cdp('Runtime.evaluate', {
+      expression: `(async()=>{${code}})()`,
+      awaitPromise: true,
+      returnByValue: true,
+    });
     if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description);
     return r.result.result.value;
   };
   // __manual làm trang không tự chạy vòng vẽ: kịch bản tự đẩy từng khung hình
   const run = (n = 40) =>
-    ev(`const f=window.__isle.frame;f(.016);await new Promise(r=>setTimeout(r,350));for(let i=0;i<${n};i++)f(.05);await new Promise(r=>setTimeout(r,250));f(.001);`);
+    ev(
+      `const f=window.__isle.frame;f(.016);await new Promise(r=>setTimeout(r,350));for(let i=0;i<${n};i++)f(.05);await new Promise(r=>setTimeout(r,250));f(.001);`,
+    );
 
   await cdp('Runtime.enable');
   await cdp('Page.enable');
@@ -129,7 +146,9 @@ try {
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_APP });
   await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/` });
   for (let i = 0; i < 150 && !(await ev('return !!window.__isle')); i++) await sleep(200);
-  await ev(`window.__post(window.__host);window.__post({type:'usage',five:{left:62,resetAt:Date.now()+9e6},week:{left:68,resetAt:Date.now()+2e8},running:true,okAt:Date.now(),source:'Claude Code'});`);
+  await ev(
+    `window.__post(window.__host);window.__post({type:'usage',five:{left:62,resetAt:Date.now()+9e6},week:{left:68,resetAt:Date.now()+2e8},running:true,okAt:Date.now(),source:'Claude Code'});`,
+  );
   await run();
 
   const page = {
@@ -147,7 +166,14 @@ try {
     },
     async click(x, y, button = 'left') {
       for (const type of ['mousePressed', 'mouseReleased']) {
-        await cdp('Input.dispatchMouseEvent', { type, x, y, button, buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+        await cdp('Input.dispatchMouseEvent', {
+          type,
+          x,
+          y,
+          button,
+          buttons: type === 'mousePressed' ? 1 : 0,
+          clickCount: 1,
+        });
       }
     },
     key: k => ev(`dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(k)},bubbles:true}));`),

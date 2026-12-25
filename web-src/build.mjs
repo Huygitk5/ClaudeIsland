@@ -5,7 +5,13 @@ import { build } from 'esbuild';
 
 const OUT = '../web';
 const common = { bundle: true, minify: true, legalComments: 'eof', logLevel: 'info' };
-await build({ ...common, entryPoints: ['main.js'], format: 'iife', loader: { '.svg': 'text' }, outfile: OUT + '/island.js' });
+await build({
+  ...common,
+  entryPoints: ['main.js'],
+  format: 'iife',
+  loader: { '.svg': 'text' },
+  outfile: OUT + '/island.js',
+});
 await build({ ...common, entryPoints: ['style.css'], outfile: OUT + '/island.css' });
 copyFileSync('index.html', OUT + '/index.html');
 cpSync('tpl', OUT + '/tpl', { recursive: true });

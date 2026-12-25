@@ -24,11 +24,20 @@ ok(
   [...cats].every(c => Object.values(ITEMS).some(d => d.cat === c)),
 );
 const names = Object.values(ITEMS).map(d => d.cat + d.n);
-ok('không trùng tên trong một danh mục', new Set(names).size === names.length, names.filter((n, i) => names.indexOf(n) !== i).join());
+ok(
+  'không trùng tên trong một danh mục',
+  new Set(names).size === names.length,
+  names.filter((n, i) => names.indexOf(n) !== i).join(),
+);
 
 const land = new Land(null);
 for (const t of TEMPLATES) {
   const list = build(land, t.id);
-  ok(`mẫu "${t.n}"`, (list.length > 0 || t.id === 'trong') && list.every(i => Object.hasOwn(ITEMS, i.k) && Number.isFinite(i.x) && Number.isFinite(i.z)), list.length + ' món');
+  ok(
+    `mẫu "${t.n}"`,
+    (list.length > 0 || t.id === 'trong') &&
+      list.every(i => Object.hasOwn(ITEMS, i.k) && Number.isFinite(i.x) && Number.isFinite(i.z)),
+    list.length + ' món',
+  );
 }
 done();
