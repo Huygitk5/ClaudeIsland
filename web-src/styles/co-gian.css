@@ -1,0 +1,93 @@
+/* Cửa sổ nhỏ và chế độ giảm chuyển động. Phải nằm cuối để đè lên các file khác. */
+@media (max-width: 760px) {
+  #src {
+    display: none;
+  }
+  #fc {
+    width: min(27rem, calc(100vw - 3.8rem));
+  }
+  #toast {
+    top: 8rem;
+    max-width: 80vw;
+  }
+  .building #toast {
+    top: 4.6rem;
+    max-width: calc(96vw - var(--dl, 0px));
+  }
+  #dockp .rail {
+    width: 3.6rem;
+    padding-inline: 0.45rem;
+  }
+  #dockp .rail h2,
+  #dockp .rail span {
+    display: none;
+  }
+  #dockp .cats button,
+  #dockp .foot button {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  #dockp .duo {
+    flex-direction: column;
+  }
+  #dockp .foot .pri {
+    font-size: 0.86rem;
+  }
+  #dockp .pane {
+    width: 17rem;
+  }
+  #side .rail {
+    width: 11.4rem;
+  }
+}
+@media (max-width: 560px) {
+  #wx {
+    left: 0.8rem;
+    top: 0.8rem;
+  }
+  #bt {
+    top: 0.8rem;
+    right: 0.8rem;
+  }
+  .th,
+  .sep {
+    display: none;
+  }
+  #menu {
+    left: 0.8rem;
+    bottom: 0.8rem;
+  }
+  #side,
+  #side.solo {
+    right: 0.8rem;
+    top: 4rem;
+    width: calc(100vw - 1.6rem);
+    height: calc(100vh - 4.8rem);
+  }
+  #fc {
+    left: 0.8rem;
+    width: calc(100vw - 1.6rem);
+    top: 7.2rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-height: 560px) {
+  .cats button,
+  .foot button {
+    padding-block: 0.3rem;
+  }
+  #side {
+    top: 4.6rem;
+    height: calc(100vh - 5.6rem);
+  }
+}
+@media (max-width: 700px) {
+  .ucs {
+    grid-template-columns: 1fr;
+  }
+}

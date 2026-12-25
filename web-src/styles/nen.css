@@ -1,0 +1,222 @@
+/* Nền chung: màu, chữ, khung kính, ẩn hiện các bảng, thông báo, mép kéo cửa sổ */
+:root {
+  font-size: clamp(11px, 0.62vw + 0.55vh + 1.6px, 20px);
+  --ink: #fff;
+  --soft: #dce6fb;
+  --gl: rgba(38, 62, 128, 0.46);
+  --ln: rgba(205, 222, 255, 0.3);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #16336f;
+  color: var(--ink);
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.35;
+  user-select: none;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.ready canvas {
+  opacity: 1;
+}
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#hud button,
+#hud input,
+#hud select,
+#hud label,
+.panel,
+#menu,
+#src {
+  pointer-events: auto;
+}
+[hidden] {
+  display: none !important;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}
+.glass {
+  background: var(--gl);
+  border: 1.5px solid var(--ln);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: 0 0.5rem 1.6rem rgba(10, 22, 66, 0.22);
+}
+#hud > * {
+  transition: opacity 0.35s;
+}
+.quiet #hud > :not(#bubs):not(#bt):not(#toast):not(#drag) {
+  opacity: 0;
+  pointer-events: none;
+}
+.quiet #hud > :not(#bubs) * {
+  pointer-events: none;
+}
+.quiet #bt {
+  opacity: 0;
+}
+.quiet #bt:hover,
+.quiet #bt:focus-within {
+  opacity: 1;
+}
+.quiet #bt button {
+  pointer-events: auto !important;
+}
+.warn {
+  color: #ffd58a;
+}
+input[type='range'] {
+  width: 100%;
+  accent-color: #ffce5c;
+  margin: 0.4rem 0 0.5rem;
+  display: block;
+}
+input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: #fff;
+  background: rgba(6, 16, 54, 0.45);
+  border: 1.5px solid var(--ln);
+  border-radius: 0.8rem;
+  padding: 0.55rem 0.8rem;
+  user-select: text;
+}
+input::placeholder {
+  color: #b9c8ea;
+}
+#toast {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + var(--dl, 0px) / 2);
+  top: 1.9rem;
+  transform: translate(-50%, -1rem);
+  background: rgba(255, 255, 255, 0.95);
+  color: #22304f;
+  padding: 0.55rem 1.2rem;
+  border-radius: 2rem;
+  opacity: 0;
+  transition: 0.25s;
+  pointer-events: none;
+  max-width: 44vw;
+  text-align: center;
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#err {
+  position: fixed;
+  inset: auto 2rem 2rem;
+  padding: 1rem 1.3rem;
+  background: #7a2430;
+  border-radius: 1rem;
+}
+.rz {
+  position: fixed;
+  z-index: 9;
+}
+.rz-n,
+.rz-s {
+  left: 12px;
+  right: 12px;
+  height: 5px;
+  cursor: ns-resize;
+}
+.rz-n {
+  top: 0;
+}
+.rz-s {
+  bottom: 0;
+}
+.rz-e,
+.rz-w {
+  top: 12px;
+  bottom: 12px;
+  width: 5px;
+  cursor: ew-resize;
+}
+.rz-e {
+  right: 0;
+}
+.rz-w {
+  left: 0;
+}
+.rz-ne,
+.rz-nw,
+.rz-se,
+.rz-sw {
+  width: 12px;
+  height: 12px;
+}
+.rz-ne {
+  right: 0;
+  top: 0;
+  cursor: nesw-resize;
+}
+.rz-sw {
+  left: 0;
+  bottom: 0;
+  cursor: nesw-resize;
+}
+.rz-nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.rz-se {
+  right: 0;
+  bottom: 0;
+  cursor: nwse-resize;
+}
+.full #drag,
+.full .rz {
+  display: none;
+}
+select {
+  font: inherit;
+  color: #fff;
+  background: rgba(6, 16, 54, 0.45);
+  border: 1.5px solid var(--ln);
+  border-radius: 0.8rem;
+  padding: 0.35rem 0.5rem;
+  max-width: 13rem;
+}
+select option {
+  background: #1b2f6b;
+  color: #fff;
+}
+select:focus-visible {
+  outline: 2px solid #ffd36b;
+  outline-offset: 2px;
+}

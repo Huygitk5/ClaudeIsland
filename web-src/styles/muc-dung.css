@@ -1,0 +1,122 @@
+/* Mục Mức dùng: ô phiên, ô tuần, biểu đồ */
+.ucs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+.uc {
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--w1);
+}
+.uc > span {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.uc > b {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.uc .bar {
+  width: 100%;
+  margin: 0.3rem 0 0.5rem;
+}
+.uc p {
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+.cv {
+  position: relative;
+}
+.cv svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.cv text {
+  fill: var(--soft);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.cv .v {
+  fill: #fff;
+  font-weight: 600;
+}
+.gd {
+  stroke: rgba(205, 222, 255, 0.2);
+  stroke-width: 1;
+}
+.ln {
+  fill: none;
+  stroke: #41dc9c;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ar {
+  fill: #41dc9c;
+  opacity: 0.1;
+}
+.dt {
+  fill: #41dc9c;
+}
+.en {
+  fill: #41dc9c;
+  stroke: #1a2c66;
+  stroke-width: 2;
+}
+.wk {
+  fill: #47a8ff;
+}
+.wk.est {
+  opacity: 0.5;
+}
+.hit {
+  fill: transparent;
+}
+.hit:hover {
+  fill: rgba(255, 255, 255, 0.06);
+}
+.cr2 {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1;
+}
+.tip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.95);
+  color: #22304f;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+details {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--soft);
+}
+summary {
+  cursor: pointer;
+}
+summary:hover {
+  color: #fff;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.22rem 0.3rem;
+  border-bottom: 1px solid rgba(205, 222, 255, 0.15);
+  font-weight: 400;
+}

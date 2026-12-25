@@ -1,0 +1,165 @@
+/* Khung hai cột dùng chung cho xây dựng và cài đặt: .rail là danh mục, .pane là nội dung */
+#dockp,
+#side {
+  display: flex;
+  background: rgba(24, 42, 98, 0.86);
+  --ac: #ffce5c;
+  --w1: rgba(255, 255, 255, 0.07);
+  --w2: rgba(255, 255, 255, 0.14);
+}
+.rail {
+  flex: none;
+  width: 11.4rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 0.6rem 0.7rem;
+}
+.rail h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 0 0.7rem 0.6rem;
+  white-space: nowrap;
+}
+.cats {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.cats hr {
+  border: 0;
+  border-top: 1.5px solid var(--ln);
+  margin: 0.4rem 0.7rem;
+  opacity: 0.7;
+}
+.cats button,
+.foot button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.7rem;
+  color: var(--soft);
+  white-space: nowrap;
+  position: relative;
+  flex: none;
+}
+.rail svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+}
+.cats button:hover,
+.foot button:hover {
+  background: var(--w2);
+  color: #fff;
+}
+.cats [aria-selected='true'] {
+  background: rgba(255, 206, 92, 0.18);
+  color: #fff;
+  font-weight: 600;
+}
+.cats [aria-selected='true'] svg {
+  color: var(--ac);
+}
+.cats [aria-selected='true']:before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 0.22rem;
+  border-radius: 1rem;
+  background: var(--ac);
+}
+.pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1.5px solid var(--ln);
+  padding: 1rem 0 1rem 1rem;
+}
+.pane header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-right: 0.8rem;
+  margin-bottom: 0.7rem;
+  flex: none;
+}
+.pane header h2 {
+  flex: 1;
+  font-size: 1.2rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.pane header small {
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--soft);
+  margin-left: 0.6rem;
+}
+.pane .cx {
+  position: static;
+  margin: -0.2rem 0;
+}
+#body,
+.pb {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 0.8rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205, 222, 255, 0.4) transparent;
+}
+.panel {
+  position: absolute;
+  padding: 1.2rem 1.3rem 1.3rem;
+  background: rgba(28, 48, 108, 0.8);
+  max-height: calc(100vh - 12.5rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(205, 222, 255, 0.4) transparent;
+}
+.panel h2 {
+  font-size: 1.28rem;
+  font-weight: 600;
+}
+.panel h3 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin: 1.1rem 0 0.5rem;
+  color: var(--soft);
+}
+.sub {
+  color: var(--soft);
+  font-size: 0.98rem;
+  margin: 0.25rem 0 0.8rem;
+}
+.panel small {
+  color: var(--soft);
+  font-size: 0.86rem;
+  display: block;
+}
+.cx {
+  position: absolute;
+  right: 0.9rem;
+  top: 1rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+}
+.cx svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  display: block;
+}
+.cx:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
