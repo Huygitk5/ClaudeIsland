@@ -5,6 +5,13 @@
 *.bat  text eol=crlf
 *.cs   text eol=crlf
 
+*.js   text eol=lf
+*.mjs  text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.ps1  text eol=crlf
+
 *.md   text eol=lf
 *.yml  text eol=lf
 

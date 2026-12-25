@@ -22,6 +22,10 @@ if not defined CI_MODE (
   timeout /t 1 >nul
 )
 
+rem web\ la ban dong goi cua web-src\. Sua web-src\ ma quen dong goi thi lam ho, khong lam duoc thi bao.
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\kiem-tra-web.ps1
+if errorlevel 1 call :dong_goi_web || goto :fail
+
 if not exist app mkdir app
 copy /y lib\webview2\*.dll app\ >nul || goto :fail
 xcopy /e /i /y /q lib\webview2\runtimes app\runtimes >nul || goto :fail
@@ -43,6 +47,28 @@ if defined CI_MODE (
 echo Build xong. Dang mo hon dao...
 start "" "%~dp0app\ClaudeIsland.exe"
 timeout /t 4 >nul
+exit /b 0
+
+:dong_goi_web
+where npm >nul 2>&1
+if errorlevel 1 goto :web_cu
+if not exist web-src\node_modules goto :web_cu
+echo web-src\ da doi, dang dong goi lai vao web\ ...
+pushd web-src
+call npm run build
+if errorlevel 1 (
+  popd
+  exit /b 1
+)
+popd
+exit /b 0
+
+:web_cu
+echo.
+echo CHU Y: web-src\ da doi nhung web\ van la ban cu, dao se khong co thay doi do.
+echo Cai Node.js roi chay:  cd web-src  /  npm install  /  npm run build
+echo.
+if defined CI_MODE exit /b 1
 exit /b 0
 
 :fail
