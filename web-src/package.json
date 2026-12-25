@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node ../tests/run.mjs",
+    "build": "node Build.mjs",
+    "test": "node ../tests/RunAll.mjs",
     "format": "prettier --write . ../tests"
   },
   "dependencies": {

@@ -59,10 +59,10 @@ src/IslandWindow.cs  cửa sổ đảo (WebView2) và cầu nối với trang 3D
 src/TrayIcon.cs      icon khay có vạch mức dùng
 src/Data/            lịch sử mức dùng, đọc mức dùng Claude, nhận biết Claude Code đang chạy
 web-src/        mã nguồn đảo 3D (Three.js)
-  main.js         khởi động, nối các phần, vòng vẽ
-  store.js        trạng thái được lưu; host.js: cầu nối với app Windows
+  Main.js         khởi động, nối các phần, vòng vẽ
+  Store.js        trạng thái được lưu; Host.js: cầu nối với app Windows
   world/          cảnh 3D: đất, biển, trời theo giờ, đèn, hiệu ứng, máy quay
-  items/          kho món, mỗi loại một file (cay.js, nha.js, con-vat.js…)
+  items/          kho món, mỗi loại một file (Trees.js, Houses.js, Animals.js…)
   editor/         đặt món, vẽ địa hình, mẫu đảo, các bản đã lưu
   input/          chuột, lăn chuột, phím tắt
   data/           thời tiết, vị trí, số liệu và lịch sử mức dùng

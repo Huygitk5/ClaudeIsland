@@ -23,8 +23,8 @@ if not defined CI_MODE (
 )
 
 rem web\ la ban dong goi cua web-src\. Sua web-src\ ma quen dong goi thi lam ho, khong lam duoc thi bao.
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\kiem-tra-web.ps1
-if errorlevel 1 call :dong_goi_web || goto :fail
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\CheckWebBundle.ps1
+if errorlevel 1 call :bundle_web || goto :fail
 
 if not exist app mkdir app
 copy /y lib\webview2\*.dll app\ >nul || goto :fail
@@ -49,10 +49,10 @@ start "" "%~dp0app\ClaudeIsland.exe"
 timeout /t 4 >nul
 exit /b 0
 
-:dong_goi_web
+:bundle_web
 where npm >nul 2>&1
-if errorlevel 1 goto :web_cu
-if not exist web-src\node_modules goto :web_cu
+if errorlevel 1 goto :web_stale
+if not exist web-src\node_modules goto :web_stale
 echo web-src\ da doi, dang dong goi lai vao web\ ...
 pushd web-src
 call npm run build
@@ -63,7 +63,7 @@ if errorlevel 1 (
 popd
 exit /b 0
 
-:web_cu
+:web_stale
 echo.
 echo CHU Y: web-src\ da doi nhung web\ van la ban cu, dao se khong co thay doi do.
 echo Cai Node.js roi chay:  cd web-src  /  npm install  /  npm run build

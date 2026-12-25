@@ -1,0 +1,10 @@
+/* Thứ tự có ý nghĩa: file sau đè lên file trước. */
+@import './styles/Base.css';
+@import './styles/Panel.css';
+@import './styles/MainScreen.css';
+@import './styles/Labels.css';
+@import './styles/Forecast.css';
+@import './styles/BuildPanel.css';
+@import './styles/Settings.css';
+@import './styles/Usage.css';
+@import './styles/Responsive.css';

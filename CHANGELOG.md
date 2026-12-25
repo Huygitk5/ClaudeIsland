@@ -2,7 +2,7 @@
 
 ## Chưa phát hành
 
-- **Mã nguồn được sắp xếp lại:** định dạng thống nhất, kho món chia theo loại, các file dài tách theo việc. Đảo và giao diện giữ nguyên.
+- **Mã nguồn được sắp xếp lại:** định dạng thống nhất, kho món chia theo loại, các file dài tách theo việc, tên file bằng tiếng Anh. Đảo và giao diện giữ nguyên.
 - Mục **Tìm món** xếp các món cùng loại liền nhau.
 - Bài kiểm tra tự động nằm trong repo; `build.cmd` tự đóng gói lại khi `web-src/` đã đổi.
 
