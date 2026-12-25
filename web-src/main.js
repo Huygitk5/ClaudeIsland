@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { U, clamp, mix, smooth } from './util.js';
-import { LAKE, Land } from './terrain.js';
+import { LAKE, Land } from './world/terrain.js';
 import {
   E,
   makeClouds,
@@ -18,17 +18,17 @@ import {
   makeSnow,
   makeWaters,
   palette,
-} from './env.js';
-import { makeLandmarks } from './props.js';
-import { makeRobot, makeShip } from './actors.js';
-import { Editor, Thumbs, cleanItems, readItems } from './build.js';
-import { read, validMap } from './metrics.js';
-import { TEMPLATES, build as buildTpl } from './templates.js';
-import { ITEMS } from './items.js';
-import { CITIES, fetchWeather, fx, sample } from './weather.js';
-import { locate } from './locate.js';
+} from './world/env.js';
+import { makeLandmarks } from './world/props.js';
+import { makeRobot, makeShip } from './world/actors.js';
+import { Editor, Thumbs, cleanItems, readItems } from './editor/editor.js';
+import { read, validMap } from './data/metrics.js';
+import { TEMPLATES, build as buildTpl } from './editor/templates.js';
+import { ITEMS } from './items/index.js';
+import { CITIES, fetchWeather, fx, sample } from './data/weather.js';
+import { locate } from './data/locate.js';
 import { boot, hosted, on, save, send } from './host.js';
-import { Hud } from './hud.js';
+import { Hud } from './ui/hud.js';
 
 const DEF = { saver: true, city: null, auto: true, quality: 'vua', autohide: false, clock24: true, demoWx: '' };
 const start = async () => {

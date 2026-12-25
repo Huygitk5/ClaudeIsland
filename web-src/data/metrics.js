@@ -1,5 +1,5 @@
 // Các số liệu Claude có thể gắn lên bất cứ chỗ nào trên đảo. Không chỗ nào được gắn sẵn: người dùng tự chọn.
-import { clamp } from './util.js';
+import { clamp } from '../util.js';
 const two = n => String(n).padStart(2, '0');
 export const left = ms => {
   if (ms <= 0) return 'đang đặt lại';

@@ -1,13 +1,13 @@
 import { I, pic, wicon } from './icons.js';
-import { CATS, ITEMS } from './items.js';
-import { PAINTS } from './terrain.js';
-import { searchPlace } from './locate.js';
-import { CITIES, kind, searchCity, wname } from './weather.js';
-import { clamp } from './util.js';
+import { CATS, ITEMS } from '../items/index.js';
+import { PAINTS } from '../world/terrain.js';
+import { searchPlace } from '../data/locate.js';
+import { CITIES, kind, searchCity, wname } from '../data/weather.js';
+import { clamp } from '../util.js';
 import { brush } from './icons.js';
-import { METRICS, PLACES, PRESETS, read } from './metrics.js';
-import { TEMPLATES } from './templates.js';
-import { chart, hover, say } from './usage.js';
+import { METRICS, PLACES, PRESETS, read } from '../data/metrics.js';
+import { TEMPLATES } from '../editor/templates.js';
+import { chart, hover, say } from '../data/usage.js';
 
 const $ = (s, r = document) => r.querySelector(s),
   esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

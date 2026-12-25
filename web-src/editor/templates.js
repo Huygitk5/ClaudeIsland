@@ -1,8 +1,9 @@
 // Mẫu đảo dựng sẵn: chọn một mẫu rồi xây tiếp. Mỗi mẫu sửa địa hình rồi trả về danh sách món.
 // Chỗ dành riêng (hải đăng, hồ, thác, bến tàu) được giữ ở mọi mẫu; Con tàu chạy phía x > 15, z < 7 nên chừa trống.
-import { rng } from './util.js';
-import { H, fixedAt, slope, wet } from './terrain.js';
-import { ITEMS, starter } from './items.js';
+import { rng } from '../util.js';
+import { H, fixedAt, slope, wet } from '../world/terrain.js';
+import { ITEMS } from '../items/index.js';
+import { starter } from '../items/starter.js';
 
 const PI = Math.PI,
   GRASS = 1,
@@ -106,7 +107,6 @@ function kit(land, seed) {
 }
 
 const WEST = [-13.5, -6.5, -2.8, 6.5],
-  MID = [-2.5, 0.5, 6, 6],
   EAST = [10.8, -0.4, 13.6, 5.5],
   ALL = [-14, -8, 14, 8];
 

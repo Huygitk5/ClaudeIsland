@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { Builder, mix, rng, toy } from './util.js';
+import { Builder, mix, rng } from '../util.js';
 import { H, LAKE, LIGHT, rockGeo } from './terrain.js';
 
 export const WIN = '#ffbe55',
@@ -579,7 +579,6 @@ export function makeLandmarks(theme) {
 // cây thông Noel trước nhà (theo lễ)
 export function xmasTree(b) {
   pine(b, 1.15, 0);
-  const r = rng(6);
   for (let i = 0; i < 34; i++) {
     const t = i / 34,
       a = i * 2.4,

@@ -1,6 +1,6 @@
 // Lịch sử mức dùng: dự đoán lúc hết quota và hai biểu đồ (24 giờ, 7 ngày).
 // Mỗi dòng: [lúc ghi (ms), % phiên đã dùng, % tuần đã dùng, giờ đặt lại phiên (ms), giờ đặt lại tuần (ms)]; -1 = không có số.
-import { clamp } from './util.js';
+import { clamp } from '../util.js';
 const H = 36e5,
   D = 24 * H,
   GAP = 75 * 6e4,

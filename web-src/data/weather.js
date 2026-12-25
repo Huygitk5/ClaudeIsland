@@ -1,4 +1,4 @@
-import { clamp } from './util.js';
+import { clamp } from '../util.js';
 
 export const CITIES = [
   { name: 'Hà Nội', lat: 21.0245, lon: 105.8412 },

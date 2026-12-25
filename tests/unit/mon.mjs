@@ -1,8 +1,7 @@
 // Mọi món và mọi mẫu đảo phải dựng được: hình khối không rỗng, không có số hỏng, thông tin khai báo đủ.
-import { CATS, ITEMS, geometry, topOf } from '../../web-src/items.js';
-import '../../web-src/items2.js';
-import { TEMPLATES, build } from '../../web-src/templates.js';
-import { Land } from '../../web-src/terrain.js';
+import { CATS, ITEMS, geometry, topOf } from '../../web-src/items/index.js';
+import { TEMPLATES, build } from '../../web-src/editor/templates.js';
+import { Land } from '../../web-src/world/terrain.js';
 import { check } from '../check.mjs';
 
 const { ok, done } = check();

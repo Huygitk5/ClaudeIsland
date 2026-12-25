@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Builder, clamp, fbm, mix, noise, rng, smooth, toy } from './util.js';
+import { Builder, clamp, fbm, mix, noise, rng, smooth, toy } from '../util.js';
 
 export const LAKE = { x: 7.8, z: -3.3, rx: 3.7, rz: 2.15, y: 3.15 },
   LIGHT = { x: 0, z: -3.4 };
@@ -793,7 +793,6 @@ export class Land {
       c = new T.Color(),
       cnt = new Array(12).fill(0),
       RC = ['#a8998f', '#b8a596', '#c9b19a', '#9b8f8c', '#b09f92'],
-      big = [],
       cell = new Map(),
       key = (x, z) => Math.round(x / 1.1) + '_' + Math.round(z / 1.1);
     const cov = (x, z, pad) => {

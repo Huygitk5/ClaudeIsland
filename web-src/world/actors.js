@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Builder, mix, toy } from './util.js';
+import { Builder, mix, toy } from '../util.js';
 import { rbox } from './props.js';
 
 export function makeRobot(theme) {

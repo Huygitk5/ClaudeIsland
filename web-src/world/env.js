@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { clamp, fbm, mix, noise, rng, smooth, U } from './util.js';
+import { clamp, fbm, mix, noise, rng, smooth, U } from '../util.js';
 
 const C = h => new T.Color(h);
 export const E = {
@@ -507,7 +507,6 @@ export function makePuffs(max) {
   m.frustumCulled = false;
   m.renderOrder = 5;
   const L = [];
-  let acc = 0;
   m.userData = {
     u,
     spawn(p) {

@@ -1,26 +1,25 @@
 import * as T from 'three';
-import { clamp, toy } from './util.js';
-import { H, fixedAt, lakeAt, slope, wet } from './terrain.js';
-import { ITEMS, geometry, starter, topOf } from './items.js';
-import './items2.js';
-import { METRICS } from './metrics.js';
+import { clamp, toy } from '../util.js';
+import { H, fixedAt, lakeAt, slope, wet } from '../world/terrain.js';
+import { ITEMS, geometry, topOf } from '../items/index.js';
+import { starter } from '../items/starter.js';
+import { METRICS } from '../data/metrics.js';
 
 const MAX = 900,
   UP = new T.Vector3(0, 1, 0),
   CYCLE = { tree: 1, garden: 1, nature: 1, animal: 1 };
 export const free = (x, z) => fixedAt(x, z) > 0.9 && slope(x, z) < 0.75 && H(x, z) > 0.75;
-const copy = L => L.map(({ pop, ...i }) => i);
+// bản sao để lưu: bỏ trường pop chỉ dùng cho hiệu ứng lúc đặt món
+export const plainItems = L => L.map(({ pop, ...i }) => i);
 
 const okItem = i => i && Object.hasOwn(ITEMS, i.k) && isFinite(i.x) && isFinite(i.z);
 export const cleanItems = L =>
-  (Array.isArray(L) ? L : [])
-    .filter(okItem)
-    .map(i => ({
-      ...i,
-      r: +i.r || 0,
-      v: (((i.v | 0) % ITEMS[i.k].v) + ITEMS[i.k].v) % ITEMS[i.k].v,
-      m: Object.hasOwn(METRICS, i.m) ? i.m : undefined,
-    }));
+  (Array.isArray(L) ? L : []).filter(okItem).map(i => ({
+    ...i,
+    r: +i.r || 0,
+    v: (((i.v | 0) % ITEMS[i.k].v) + ITEMS[i.k].v) % ITEMS[i.k].v,
+    m: Object.hasOwn(METRICS, i.m) ? i.m : undefined,
+  }));
 // đọc dữ liệu đã lưu, kể cả định dạng cũ (0.1.x) chỉ có các vật người dùng đặt thêm
 export function readItems(st) {
   if (st.v === 2) return cleanItems(st.items);
@@ -290,7 +289,7 @@ export class Editor {
 
   // ------------------------------------------------ hoàn tác và làm lại: chụp lại cả đảo trước mỗi thao tác
   before(ground) {
-    return { it: copy(this.items), land: ground ? this.land.snap() : null };
+    return { it: plainItems(this.items), land: ground ? this.land.snap() : null };
   }
   // tag: gộp nhiều lần bấm liên tiếp cùng kiểu (xoay, đổi cỡ, dịch) thành một bước hoàn tác
   commit(b, tag) {
@@ -312,7 +311,7 @@ export class Editor {
     to.push(this.before(!!b.land));
     this.tag = null;
     this.select(null);
-    this.items.splice(0, this.items.length, ...copy(b.it));
+    this.items.splice(0, this.items.length, ...plainItems(b.it));
     if (b.land) {
       this.land.restore(b.land);
       this.cb.ground();
