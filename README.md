@@ -38,6 +38,7 @@ Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và 
   - `Ctrl+Z` hoàn tác, `Ctrl+Y` làm lại, `H` đóng hoặc mở cột món. Nút thùng rác (**Dọn đảo**) để dọn đồ hoặc về đảo ban đầu.
 - Số quota trên bảng là phần **đã dùng**.
 - **Mức dùng:** bấm dòng "Số liệu lúc…" ở góc phải dưới, hoặc Cài đặt → **Mức dùng**. Có dự đoán lúc hết quota (theo tốc độ 90 phút gần nhất với phiên, 2 ngày gần nhất với tuần), biểu đồ 24 giờ và 7 ngày. App chỉ ghi được lúc đang chạy.
+- **Làm nền desktop:** Cài đặt → **Hiển thị**, hoặc chuột phải vào icon khay. Đảo nằm sau các icon trên màn hình chính, kèm một bảng tổng kết giờ, thời tiết và mức dùng. Bấm vào từng ô để xem dự báo, biểu đồ phiên và tuần; hai nút bên phải để làm mới số liệu và mở đảo. Rê chuột vào robot thì nó vẫy tay và nói, bấm để nghe số liệu khác; hải đăng, hồ, tàu cũng hiện số liệu khi rê vào. Muốn xây thì mở app như thường, đóng app là nền dựng lại theo đảo mới. Desktop bị che thì nền tự nghỉ để đỡ tốn máy. Cần Windows 11 bản 24H2 trở lên.
 - **Sao lưu đảo:** Cài đặt → **Hệ thống** → **Xuất ra file** hoặc **Nhập từ file**. File không kèm vị trí của bạn.
 - Góc phải trên chỉ có ba nút: cài đặt, thu nhỏ, đóng. `H` ẩn/hiện bảng. Kéo mép trên để dời cửa sổ, kéo cạnh để đổi cỡ.
 - Icon khay có vạch mức dùng, lấy phiên hoặc tuần, cái nào đã dùng nhiều hơn: xanh, vàng từ 75%, đỏ từ 90%. Chuột trái mở/ẩn đảo, chuột phải ra menu (mở đảo, làm mới, cài đặt, khởi động cùng Windows, thoát). Khi tự khởi động, app chỉ nằm ở khay. Mọi cài đặt nằm trong bảng bánh răng của đảo, chia theo mục: Hiển thị, Mức dùng, Chỗ hiện số liệu, Địa điểm, Dữ liệu Claude, Hệ thống.
@@ -57,6 +58,10 @@ Vào Cài đặt → **Chỗ hiện số liệu**. Hải đăng, hồ, tàu và 
 src/App.cs           icon khay, lấy số liệu, cài đặt
 src/IslandWindow.cs  cửa sổ đảo (WebView2) và cầu nối với trang 3D
 src/TrayIcon.cs      icon khay có vạch mức dùng
+src/IslandWeb.cs     dựng WebView2, dùng chung cho cửa sổ đảo và nền desktop
+src/DesktopIsland.cs nền desktop: khi nào chạy, khi nào chỉ để ảnh
+src/DesktopThread.cs luồng riêng cho nền desktop
+src/DesktopLayer.cs  đặt cửa sổ ra sau icon, dò desktop có bị che không
 src/Data/            lịch sử mức dùng, đọc mức dùng Claude, nhận biết Claude Code đang chạy
 web-src/        mã nguồn đảo 3D (Three.js)
   Main.js         khởi động, nối các phần, vòng vẽ

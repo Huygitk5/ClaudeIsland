@@ -1,7 +1,10 @@
 # Nhật ký thay đổi
 
-## Chưa phát hành
+## 0.7.0
 
+- **Làm nền desktop:** đảo nằm sau các icon trên màn hình chính, kèm một bảng tổng kết giờ, thời tiết và mức dùng. Bật trong Cài đặt → Hiển thị hoặc menu icon khay. Máy quay tự lùi để thấy trọn đảo. Cần Windows 11 bản 24H2 trở lên.
+- Nền tương tác được: bấm vào từng ô của bảng để mở dự báo và biểu đồ, rê chuột vào robot thì nó nhìn theo, vẫy tay và nói. Bấm vào icon vẫn là bấm icon như thường.
+- Nền vẫn chuyển động khi mở app, và tự dựng lại theo đảo mới khi bạn đóng app. Desktop bị che thì ngừng vẽ, bị che quá 3 phút thì gỡ cảnh 3D và chỉ giữ một tấm ảnh, app còn khoảng 15–20 MB.
 - **Mã nguồn được sắp xếp lại:** định dạng thống nhất, kho món chia theo loại, các file dài tách theo việc, tên file bằng tiếng Anh. Đảo và giao diện giữ nguyên.
 - Mục **Tìm món** xếp các món cùng loại liền nhau.
 - Bài kiểm tra tự động nằm trong repo; `build.cmd` tự đóng gói lại khi `web-src/` đã đổi.

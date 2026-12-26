@@ -13,7 +13,7 @@ const [W, H] = size.split('x').map(Number);
 const port = +portText;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const web = process.env.WEB || path.join(here, '..', 'web');
-// kịch bản có thể tự đưa ra đảo đã lưu (state) và mã chạy trước trang (before)
+// kịch bản có thể tự đưa ra đảo đã lưu (state), mã chạy trước trang (before) và phần đuôi địa chỉ (query)
 const scene = await import(pathToFileURL(path.join(here, 'browser', name + '.mjs')));
 const shots = process.env.SHOTS;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -155,7 +155,7 @@ try {
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FAKE_APP + (scene.before || '') });
-  await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/` });
+  await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/${scene.query || ''}` });
   for (let i = 0; i < 150 && !(await ev('return !!window.__isle')); i++) await sleep(200);
   await ev(
     `window.__post(window.__host);window.__post({type:'usage',five:{left:62,resetAt:Date.now()+9e6},week:{left:68,resetAt:Date.now()+2e8},running:true,okAt:Date.now(),source:'Claude Code'});`,

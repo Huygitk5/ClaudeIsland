@@ -8,6 +8,7 @@ export function createApi(app, boot) {
   return {
     st,
     theme: app.theme,
+    desktop: app.desktop,
     hosted,
     send,
     isle,
@@ -53,7 +54,7 @@ export function createApi(app, boot) {
       app.hud.update();
     },
     reloadWx() {
-      if (st.set.auto) place.locate();
+      if (st.set.auto && !app.desktop) place.locate(); // nền desktop không tự đổi vị trí
       place.loadWeather();
     },
 

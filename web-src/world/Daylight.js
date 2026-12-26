@@ -64,7 +64,8 @@ export function createDaylight(app) {
     const t = place.now();
     const day = dayOf(t);
     const f = wanted();
-    const k = first ? 1 : 1 - Math.exp(-dt * 1.2);
+    // nền desktop chưa hiện ra (ảnh tĩnh còn che): vào thẳng thời tiết thật, không để mây kéo tới từ từ
+    const k = first || (app.desktop && app.drawn >= 0) ? 1 : 1 - Math.exp(-dt * 1.2);
     first = false;
     for (const n of ['cloud', 'rain', 'snow', 'fog', 'wind']) env[n] = mix(env[n], f[n], k);
 

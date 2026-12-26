@@ -1,15 +1,13 @@
 // Lớp giao diện phủ lên đảo: ô giờ và thời tiết, thanh nút, dòng nguồn số liệu, và khung chứa các bảng.
-import { kind, wname } from '../data/Weather.js';
-import { DOW, clamp } from '../Util.js';
+import { clamp } from '../Util.js';
 import { BuildPanel } from './BuildPanel.js';
-import { $, esc, two } from './Dom.js';
+import { DesktopPanel } from './DesktopPanel.js';
+import { $, esc } from './Dom.js';
 import { Forecast } from './Forecast.js';
-import { I, pic, wicon } from './Icons.js';
+import { I, pic } from './Icons.js';
 import { Labels } from './Labels.js';
+import { skyNow, sourceNow } from './Readings.js';
 import { Settings } from './Settings.js';
-
-const DEMO_NAMES = { clear: 'quang', cloud: 'âm u', rain: 'mưa', storm: 'dông', fog: 'sương', snow: 'tuyết' };
-const STALE = 45 * 6e4; // số liệu cũ hơn chừng này thì báo
 
 const THERMOMETER = `
 <svg viewBox="0 0 20 44" aria-hidden="true">
@@ -47,6 +45,7 @@ export class MainScreen {
     this.forecast = new Forecast(api);
     this.dock = new BuildPanel(this);
     this.settings = new Settings(this);
+    if (api.desktop) this.desk = new DesktopPanel(api);
 
     this.addButton('b-set', 'gear', 'Cài đặt', () =>
       this.settings.side ? this.settings.close() : this.settings.open(),
@@ -97,30 +96,21 @@ export class MainScreen {
     this.updatePlace();
     this.labels.refresh();
     this.updateSource();
+    if (this.desk) this.desk.update();
   }
 
   updateClock() {
     const { api } = this;
-    const { wx } = api;
-    const t = api.now();
-    const off = wx ? wx.off * 1000 : -new Date().getTimezoneOffset() * 6e4;
-    const d = new Date(t + off);
-    const cur = api.wxAt();
-    const day = wx && wx.days.find(x => t >= x.t && t < x.t + 864e5);
-    const night = day ? t < day.sr || t > day.ss : d.getUTCHours() < 6 || d.getUTCHours() >= 18;
-
-    $('#clk').textContent = two(d.getUTCHours()) + ':' + two(d.getUTCMinutes());
-    $('#date').textContent = `${DOW[d.getUTCDay()]}, ${two(d.getUTCDate())}/${two(d.getUTCMonth() + 1)}`;
-    const icon = cur ? kind(cur.code) + night : 'x';
-    if (icon !== this.icon) {
-      this.icon = icon;
-      $('#wxi').innerHTML = wicon(cur ? kind(cur.code) : 'cloud', night);
+    const sky = skyNow(api);
+    const { cur } = sky;
+    $('#clk').textContent = sky.clock;
+    $('#date').textContent = sky.date;
+    if (sky.look !== this.look) {
+      this.look = sky.look;
+      $('#wxi').innerHTML = sky.icon();
     }
-
-    $('#tmp').textContent = cur ? Math.round(cur.temp) + '°C' : '--°C';
-    const demo = DEMO_NAMES[api.st.set.demoWx];
-    if (demo) $('#cond').textContent = 'Xem thử: ' + demo;
-    else $('#cond').textContent = cur ? wname(cur.code) : api.wxErr ? 'Mất kết nối' : 'Đang tải';
+    $('#tmp').textContent = sky.temp;
+    $('#cond').textContent = sky.cond;
     if (cur) {
       const level = clamp((cur.temp + 5) / 45);
       $('#merc').setAttribute('y', 30 - level * 22);
@@ -145,21 +135,13 @@ export class MainScreen {
   updateSource() {
     const { api } = this;
     const { usage: u, wx } = api;
-    const old = u && u.okAt && Date.now() - u.okAt > STALE;
-    let text = 'Đang nối với app';
-    if (u && u.sample) text = 'Bản xem thử, số liệu Claude là mẫu';
-    else if (u && u.okAt) {
-      const at = new Date(u.okAt);
-      text = `${old ? 'Số cũ, lúc' : 'Số liệu lúc'} ${two(at.getHours())}:${two(at.getMinutes())}`;
-      if (u.source) text += ' · ' + u.source;
-    } else if (u) text = u.error || 'Chưa có số liệu';
-
+    const { text, warn } = sourceNow(api);
     const sample = wx && wx.sample;
     const key = text + ((u && u.note) || '') + (sample ? 1 : 0);
     if (key === this.sourceKey) return;
     this.sourceKey = key;
     const shown = esc(text) + (sample ? ' · thời tiết mẫu' : '');
-    const cls = old || (u && u.error) ? 'warn' : '';
+    const cls = warn ? 'warn' : '';
     if (!api.hosted) {
       $('#src').innerHTML = `<span class="${cls}">${shown}</span>`;
       return;
@@ -182,7 +164,8 @@ export class MainScreen {
     const { classList } = document.body;
     classList.toggle('fcopen', this.forecast.isOpen);
     classList.toggle('building', this.dock.on);
-    const hide = this.off || (this.api.st.set.autohide && idle > 8 && !this.busy());
+    const { st, desktop } = this.api;
+    const hide = !desktop && (this.off || (st.set.autohide && idle > 8 && !this.busy()));
     classList.toggle('quiet', hide);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     this.dock.toolbar.place(selected, rem, W, H);

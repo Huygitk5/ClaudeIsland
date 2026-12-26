@@ -16,6 +16,8 @@ const JOBS = [
   ['lần đầu mở, địa điểm, bản lưu, phím tắt', ['Chrome.mjs', 'FirstRun', '1280x720']],
   ['tua thời gian, xem thử thời tiết', ['Chrome.mjs', 'TimeTravel', '1190x670']],
   ['mức dùng, sao lưu 1647x953', ['Chrome.mjs', 'UsageAndBackup', '1647x953']],
+  ['nền desktop 1707x1067', ['Chrome.mjs', 'DesktopWallpaper', '1707x1067']],
+  ['nền desktop 1080x1920', ['Chrome.mjs', 'DesktopWallpaper', '1080x1920']],
   ['mức dùng, sao lưu 700x450', ['Chrome.mjs', 'UsageAndBackup', '700x450']],
 ];
 const want = process.argv.slice(2);

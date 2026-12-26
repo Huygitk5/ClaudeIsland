@@ -1,0 +1,156 @@
+/* Đảo làm nền desktop: một bảng tổng kết ở trên, và nhãn của món đang rê chuột tới */
+.desktop canvas {
+  transition: none;
+}
+.desktop #hud > :not(#bubs):not(#desk) {
+  display: none;
+}
+/* nền luôn chuyển động nên làm mờ phía sau rất tốn máy: dùng nền đậm hơn thay thế */
+.desktop .glass {
+  background: rgba(28, 50, 114, 0.82);
+  backdrop-filter: none;
+}
+/* giữa khoảng trống của các cột icon, thẳng với giữa đảo (xem ROOM trong world/DesktopView.js) */
+#desk {
+  position: absolute;
+  left: 53.5%;
+  top: 1.2rem;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 2.4rem);
+  padding: 0.4rem;
+  pointer-events: auto;
+}
+.dk-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+#desk .dk-row button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 1.1rem;
+  white-space: nowrap;
+}
+#desk .dk-row .hot {
+  background: rgba(255, 255, 255, 0.14);
+}
+#desk .dk-row [aria-expanded='true'] {
+  background: rgba(255, 206, 92, 0.2);
+}
+#desk [data-f='icon'] svg {
+  width: 3rem;
+  height: 3rem;
+  display: block;
+}
+#desk [data-d] > svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.dk-u {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 11.5rem;
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+.dk-u .bar {
+  display: block;
+  margin: 0;
+}
+.dk-end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 14rem;
+  padding: 0 0.7rem;
+  color: var(--soft);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.dk-end > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-end .warn {
+  color: #ffd58a;
+}
+.dk-st {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-size: 1rem;
+}
+.dk-bt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#desk .dk-bt button {
+  padding: 0.45rem;
+  border-radius: 0.7rem;
+  color: var(--soft);
+}
+#desk .dk-bt .hot {
+  color: #fff;
+}
+.dk-bt svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: block;
+}
+.dk-more {
+  width: 31rem;
+  max-width: 100%;
+  margin: 0.4rem auto 0;
+  padding: 0.7rem 0.9rem 0.5rem;
+}
+/* dự báo: từng giờ bên trái, từng ngày bên phải, cho bảng thấp lại */
+.dk-more:has(.hrs) {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 0 2rem;
+  width: 52rem;
+}
+.dk-more .hrs {
+  align-self: start;
+}
+.dk-more .dys {
+  grid-column: 2;
+  grid-row: 1/3;
+  padding: 0;
+}
+.dk-more h3 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  margin: 0 0 0.4rem;
+}
+.dk-more details {
+  display: none;
+}
+.dk-more .hrs small {
+  display: block;
+}
+/* màn hình dọc: xếp thành hai hàng */
+@media (max-aspect-ratio: 13/10) {
+  #desk {
+    left: 50%;
+    width: max-content;
+  }
+  .dk-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 48rem;
+  }
+  .dk-more:has(.hrs) {
+    display: block;
+    width: 31rem;
+  }
+  .dk-more .dys {
+    padding: 0.5rem 0;
+  }
+}

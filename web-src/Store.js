@@ -11,6 +11,7 @@ const DEFAULTS = {
   autohide: false,
   clock24: true,
   demoWx: '',
+  deskSharp: false,
 };
 
 export function createStore(app, old) {
@@ -36,6 +37,7 @@ export function createStore(app, old) {
   }
   // có thay đổi: gom lại, nửa giây sau mới ghi
   function keep() {
+    if (app.desktop) return; // nền desktop chỉ xem, không bao giờ ghi đè đảo
     clearTimeout(timer);
     timer = setTimeout(flush, 500);
   }

@@ -5,7 +5,8 @@ import { createPlace } from './data/Place.js';
 import { Editor, readItems } from './editor/Editor.js';
 import { createSaves } from './editor/SavedIslands.js';
 import { TEMPLATES } from './editor/IslandTemplates.js';
-import { boot, hosted, on } from './Host.js';
+import { boot, hosted, on, send } from './Host.js';
+import { createDesktopPointer } from './input/DesktopPointer.js';
 import { createKeys } from './input/Keyboard.js';
 import { createPointer } from './input/Pointer.js';
 import { createZoom } from './input/Zoom.js';
@@ -21,6 +22,7 @@ import { createView } from './world/View.js';
 import { createWorld } from './world/World.js';
 
 const MINUTE = 6e4;
+const DESKTOP = new URLSearchParams(location.search).has('desktop'); // làm nền desktop: chỉ có cảnh và một bảng tổng kết
 
 function autoTheme(d) {
   const m = d.getMonth() + 1;
@@ -88,7 +90,10 @@ function listen(app) {
   on('visible', m => {
     app.visible = m.value;
     if (app.visible) {
-      if (Date.now() - place.locatedAt > 10 * MINUTE) place.locate();
+      if (app.desktop) {
+        place.loadWeather();
+        announce(app);
+      } else if (Date.now() - place.locatedAt > 10 * MINUTE) place.locate();
       return;
     }
     if (st.set.demoWx) {
@@ -139,12 +144,34 @@ function createFrame(app) {
     app.zoom.step(dt);
     view.step(dt);
     view.render(dt);
-    app.hud.place(app.spots.labels(), app.spots.selected(), app.idle, innerWidth, innerHeight);
+    app.hud.place(
+      app.touch ? app.touch.labels() : app.spots.labels(),
+      app.spots.selected(),
+      app.idle,
+      innerWidth,
+      innerHeight,
+    );
+    if (app.desktop) painted(app);
   };
 }
 
 // đang dùng app khác và không rê chuột qua đảo thì vẽ thưa lại, đỡ tốn card đồ họa
 const fps = (quality, hot) => (!hot ? 12 : { cao: 62, vua: 42 }[quality] || 25);
+
+// nền desktop: báo app Windows khi cảnh đã vẽ xong để cất ảnh tĩnh đi. Đợi có thời tiết rồi mới báo
+const WEATHER_WAIT = 8000;
+function announce(app) {
+  app.drawn = 0;
+  app.askedAt = performance.now();
+}
+function painted(app) {
+  if (app.drawn < 0) return;
+  const { wx, error } = app.place;
+  if (app.st.set.city && !wx && !error && performance.now() - app.askedAt < WEATHER_WAIT) return;
+  if (++app.drawn < 4) return; // đếm từ lúc có thời tiết, để trời đã đúng màu rồi mới hiện
+  app.drawn = -1;
+  send('painted');
+}
 
 function run(app, frame) {
   // ngủ tới sát khung hình kế tiếp rồi mới xin vẽ, thay vì bị đánh thức theo tần số màn hình
@@ -153,7 +180,7 @@ function run(app, frame) {
   function tick(now) {
     const passed = (now - last) / 1000;
     const hot = app.focus || app.idle < 4;
-    const gap = 1 / fps(app.quality(), hot);
+    const gap = 1 / (app.desktop ? (hot ? 30 : 20) : fps(app.quality(), hot));
     if (!app.visible || document.hidden) {
       last = now;
       later(250);
@@ -176,6 +203,7 @@ async function start() {
   const app = {
     theme: pickTheme(first.theme),
     usage: hosted ? null : demoUsage(),
+    desktop: DESKTOP,
     visible: true,
     focus: true,
     full: false,
@@ -202,17 +230,24 @@ async function start() {
   app.hud = new MainScreen(app.api);
   app.pointer = createPointer(app);
   app.zoom = createZoom(app);
+  if (DESKTOP) app.touch = createDesktopPointer(app);
   createKeys(app);
   listen(app);
 
   const { api, hud, place, st, view } = app;
   const { set } = st;
   if (set.city) place.loadWeather();
-  if (set.auto) place.locate();
-  else if (!set.city) hud.settings.openCity(true);
-  if (!set.mt) hud.settings.openData();
+  if (DESKTOP) {
+    document.body.classList.add('desktop');
+    announce(app);
+    setInterval(() => app.visible && place.error && place.loadWeather(), MINUTE); // vừa bật máy có thể chưa có mạng
+  } else {
+    if (set.auto) place.locate();
+    else if (!set.city) hud.settings.openCity(true);
+    if (!set.mt) hud.settings.openData();
+    setInterval(() => app.visible && place.locate(), 30 * MINUTE);
+  }
   setInterval(() => app.visible && place.loadWeather(), 15 * MINUTE);
-  setInterval(() => app.visible && place.locate(), 30 * MINUTE);
   setInterval(() => hud.update(), 1000);
   addEventListener('resize', view.resize);
   view.resize();
@@ -239,6 +274,8 @@ async function start() {
     ctl: view.ctl,
     R: view.R,
     Q: app.quality,
+    env: app.daylight.env,
+    robot: app.world.robot.userData,
     setWx(w) {
       place.wx = w;
       hud.update();

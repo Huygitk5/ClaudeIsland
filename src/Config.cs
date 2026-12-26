@@ -15,6 +15,8 @@ namespace ClaudeIsland
         public string SessionKeyProtected { get; set; } // mã hóa DPAPI theo tài khoản Windows
         public bool Notify { get; set; }                // báo khi dùng tới 75% và 90%
 
+        public bool Desktop { get; set; }               // làm nền desktop trên màn hình chính
+
         public bool IslandTopMost { get; set; }
         public bool IslandMaximized { get; set; }
         public bool IslandFull { get; set; }            // toàn màn hình, che cả taskbar

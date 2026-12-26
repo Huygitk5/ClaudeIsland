@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { Builder, mix, toy } from '../Util.js';
+import { Builder, clamp, mix, toy } from '../Util.js';
 import { rbox } from './Props.js';
 
 export function makeRobot(theme) {
@@ -123,6 +123,29 @@ export function makeRobot(theme) {
   }
   G.add(work);
   let mode = '';
+  // trên nền desktop: nhìn theo chuột, vẫy tay khi chuột rê vào, nhún lên khi được bấm
+  const now = { t: 0, look: 0, yaw: 0, pitch: 0, wave: 0, hop: 9 };
+  let eyes = null;
+  let waving = false;
+  function react(t) {
+    const dt = clamp(t - now.t, 0, 0.1);
+    const k = 1 - Math.exp(-dt * 7);
+    now.t = t;
+    now.look = mix(now.look, eyes ? 1 : 0, k);
+    if (eyes) {
+      now.yaw = mix(now.yaw, eyes[0], k);
+      now.pitch = mix(now.pitch, eyes[1], k);
+    }
+    now.wave = mix(now.wave, waving ? 1 : 0, k);
+    now.hop += dt;
+    head.rotation.y = mix(head.rotation.y, now.yaw, now.look);
+    head.rotation.x = mix(head.rotation.x, now.pitch, now.look);
+    L.rotation.x = mix(L.rotation.x, 0, now.wave);
+    L.rotation.z = mix(L.rotation.z, -2.5 + Math.sin(t * 9) * 0.35, now.wave);
+    body0 ??= G.position.y;
+    G.position.y = body0 + (now.hop < 0.5 ? Math.sin((now.hop / 0.5) * Math.PI) * 0.45 : 0);
+  }
+  let body0;
   G.userData = {
     head,
     set(m) {
@@ -134,6 +157,16 @@ export function makeRobot(theme) {
       open.visible = m === 'work';
       shut.visible = m === 'sleep';
       smile.visible = m !== 'sleep';
+    },
+    look(to) {
+      eyes = to;
+    },
+    greet(on) {
+      waving = on;
+    },
+    mood: () => now,
+    hop() {
+      now.hop = 0;
     },
     step(t, wind) {
       const b = Math.sin(t * 1.7);
@@ -168,6 +201,7 @@ export function makeRobot(theme) {
         bob.position.set(bx, by, bz);
         bob.rotation.z = Math.sin(t * 1.3) * 0.15;
       }
+      react(t);
     },
   };
   G.userData.set('fish');

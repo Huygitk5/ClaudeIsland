@@ -26,6 +26,8 @@ namespace ClaudeIsland
         readonly History history = new History();
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         readonly IslandWindow island;
+        readonly DesktopThread desktop;
+        readonly ToolStripMenuItem deskItem = new ToolStripMenuItem("Làm nền desktop");
 
         FetchResult last;                        // lần lấy thành công gần nhất
         DateTime lastOkAt, lastCallAt = DateTime.MinValue, nextFetch = DateTime.MinValue, rateUntil = DateTime.MinValue;
@@ -50,9 +52,11 @@ namespace ClaudeIsland
             menu.Items.Add("Cài đặt", null, delegate { OpenSettings(); });
             menu.Items.Add(new ToolStripSeparator());
             autoItem.Click += delegate { SetAutostart(!IsAutostart()); PushHost(); };
+            deskItem.Click += delegate { SetDesktop(!cfg.Desktop); PushHost(); };
+            menu.Items.Add(deskItem);
             menu.Items.Add(autoItem);
             menu.Items.Add("Thoát", null, delegate { Quit(); });
-            menu.Opening += delegate { autoItem.Checked = IsAutostart(); };
+            menu.Opening += delegate { autoItem.Checked = IsAutostart(); deskItem.Checked = cfg.Desktop; };
 
             baseIcon = IslandWindow.LoadIcon(SystemInformation.SmallIconSize) ?? SystemIcons.Application;
             tray.Icon = baseIcon;
@@ -70,6 +74,15 @@ namespace ClaudeIsland
                 if (wantSettings) { wantSettings = false; island.Post("{\"type\":\"open\",\"what\":\"set\"}"); }
             };
             island.OnCommand = Command;
+            desktop = new DesktopThread(island, a => { try { ui.BeginInvoke(a); } catch { } });
+            desktop.OnReady = () => { PushHost(); PushUsage(); PushHistory(); };
+            desktop.OnCommand = cmd => { if (cmd == "open") ShowIsland(); else if (cmd == "refresh") Fetch(true); };
+            desktop.OnProblem = m =>
+            {
+                SetDesktop(false); PushHost();
+                tray.ShowBalloonTip(8000, "Chưa làm nền desktop được", m, ToolTipIcon.Warning);
+            };
+            if (cfg.Desktop) desktop.Start(false);
             if (quiet) island.Prepare(); else ShowIsland();
             if (IsAutostart()) SetAutostart(true); // app dời chỗ hoặc bản cũ chưa có --tray: ghi lại cho đúng
 
@@ -92,9 +105,17 @@ namespace ClaudeIsland
             if (!island.Post("{\"type\":\"open\",\"what\":\"set\"}")) wantSettings = true; // trang chưa tải xong
         }
 
+        void SetDesktop(bool on)
+        {
+            if (on == cfg.Desktop) return;
+            cfg.Desktop = on; cfg.Save();
+            if (on) desktop.Start(true); else desktop.Stop();
+        }
+
         void Quit()
         {
             timer.Stop();
+            desktop.Stop();
             SystemEvents.PowerModeChanged -= OnPower;
             tray.Visible = false;
             tray.Dispose();
@@ -112,6 +133,10 @@ namespace ClaudeIsland
             {
                 case "refresh": Fetch(true); break;
                 case "autostart": SetAutostart(on); break;
+                case "desktop":
+                    SetDesktop(on);
+                    if (cfg.Desktop) Toast("Đang đưa đảo ra nền desktop, sau các icon trên màn hình chính");
+                    break;
                 case "notify": cfg.Notify = on; cfg.Save(); break;
                 case "tokenrefresh": cfg.AllowTokenRefresh = on; cfg.Save(); break;
                 case "minutes":
@@ -232,6 +257,7 @@ namespace ClaudeIsland
             d["note"] = note;
             string j = new JavaScriptSerializer().Serialize(d);
             if (j != sentUsage && island.Post(j)) sentUsage = j;
+            desktop.Usage(j);
 
             string tip = "Claude Island";
             if (last != null)
@@ -247,7 +273,9 @@ namespace ClaudeIsland
         {
             var d = new Dictionary<string, object>();
             d["type"] = "history"; d["rows"] = history.Recent();
-            island.Post(IslandWindow.Json().Serialize(d));
+            string j = IslandWindow.Json().Serialize(d);
+            island.Post(j);
+            desktop.History(j);
         }
 
         // vạch dưới icon khay: lấy phiên hoặc tuần, cái nào đã dùng nhiều hơn
@@ -269,6 +297,7 @@ namespace ClaudeIsland
             d["type"] = "host";
             d["autostart"] = IsAutostart();
             d["topmost"] = cfg.IslandTopMost;
+            d["desktop"] = cfg.Desktop;
             d["source"] = cfg.Source;
             d["minutes"] = cfg.RefreshMinutes;
             d["tokenRefresh"] = cfg.AllowTokenRefresh;
@@ -278,6 +307,7 @@ namespace ClaudeIsland
             d["status"] = Status();
             string j = new JavaScriptSerializer().Serialize(d);
             if (j != sentHost && island.Post(j)) sentHost = j;
+            desktop.Host(j);
         }
 
         // các dòng tình trạng cho bảng cài đặt; không chứa token hay khóa

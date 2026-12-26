@@ -78,7 +78,7 @@ export class Labels {
     const seen = new Set();
     const used = []; // các ô đã có chỗ: [trái, trên, rộng, cao]
     if (!hide) {
-      const r = $('#wx').getBoundingClientRect();
+      const r = $(this.api.desktop ? '#desk' : '#wx').getBoundingClientRect();
       used.push([r.left, r.top, r.width, r.height]);
     }
     for (const { id, m, x, y, ok, side } of list) {

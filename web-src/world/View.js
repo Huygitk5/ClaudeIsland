@@ -6,6 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { clamp } from '../Util.js';
+import { desktopRatio, frameIsland } from './DesktopView.js';
 
 const HOME = { eye: [5.2, 11.4, 33], look: [3.4, 5.5, 0] };
 const FOV = 37;
@@ -82,7 +83,8 @@ export function createView(app) {
     const w = innerWidth;
     const h = innerHeight;
     const q = app.quality();
-    const ratio = Math.min(devicePixelRatio || 1, q === 'cao' ? 2 : q === 'vua' ? 1.5 : 1);
+    const cap = q === 'cao' ? 2 : q === 'vua' ? 1.5 : 1;
+    const ratio = app.desktop ? desktopRatio(app.st.set.deskSharp) : Math.min(devicePixelRatio || 1, cap);
     if (!w || !h) return;
     R.setPixelRatio(ratio);
     R.setSize(w, h, false);
@@ -97,6 +99,7 @@ export function createView(app) {
     const wide = (2 * Math.atan((Math.tan((FOV * Math.PI) / 360) * 1.7) / cam.aspect) * 180) / Math.PI;
     cam.fov = cam.aspect >= 1.7 ? FOV : clamp(wide, FOV, 62);
     lens();
+    if (app.desktop) frameIsland(app);
     R.shadowMap.needsUpdate = true;
   }
 
@@ -189,6 +192,8 @@ export function createView(app) {
     },
     // giữ tâm nhìn trong phạm vi đảo, trượt dần khung nhìn khi bảng mở hoặc đóng
     step(dt) {
+      if (++frames % 4 === 1) R.shadowMap.needsUpdate = true;
+      if (app.desktop) return cam.lookAt(ctl.target);
       const t = ctl.target;
       t.x = clamp(t.x, -20, 22);
       t.z = clamp(t.z, -17, 17);
@@ -199,7 +204,6 @@ export function createView(app) {
         lens();
       }
       ctl.update();
-      if (++frames % 4 === 1) R.shadowMap.needsUpdate = true;
     },
     // vị trí con trỏ theo hệ của máy quay (-1 tới 1); trả về cùng một vector cho mọi lần gọi
     pointer(e) {

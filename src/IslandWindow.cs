@@ -19,8 +19,6 @@ namespace ClaudeIsland
     // Trang chỉ nói chuyện với app qua các lệnh JSON ở OnMessage; không có quyền đọc file hay token.
     class IslandWindow : Form
     {
-        const string HostName = "island.example";        // tên miền ảo, trỏ vào thư mục web\ trên máy
-        const string Home = "https://" + HostName + "/index.html";
         const string ShowEventName = "Local\\ClaudeIsland_Show";
         public const int MaxStateBytes = 6000000;
 
@@ -32,7 +30,7 @@ namespace ClaudeIsland
         bool? sentFocus;                                 // trang đang tưởng đảo có được chọn hay không
         EventWaitHandle showEvent;
         RegisteredWaitHandle showWait;
-        DateTime deactivatedAt = DateTime.MinValue;
+        DateTime deactivatedAt = DateTime.MinValue, hiddenAt = DateTime.MinValue;
 
         public bool Quitting;
         public Action OnReady;
@@ -232,6 +230,7 @@ namespace ClaudeIsland
             Remember();
             PostVisible(false);  // trang ngừng vẽ, không tốn GPU
             Hide();
+            hiddenAt = DateTime.Now;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -256,7 +255,23 @@ namespace ClaudeIsland
         {
             base.OnResize(e);
             bool min = WindowState == FormWindowState.Minimized;
-            if (min != wasMinimized) { wasMinimized = min; PostVisible(!min); }
+            if (min == wasMinimized) return;
+            wasMinimized = min;
+            if (min) hiddenAt = DateTime.Now; else if (Visible) StartWeb();   // trang có thể đã bị gỡ trong lúc thu nhỏ
+            PostVisible(!min);
+        }
+
+        public bool HasWeb { get { return web != null || starting; } }
+
+        // Đảo đang ẩn mà nền desktop cần chạy: gỡ trang 3D để không giữ hai cảnh trong bộ nhớ.
+        // Đợi một chút sau khi ẩn vì trang còn gửi lần lưu cuối.
+        public void Unload()
+        {
+            if (Showing || starting || web == null || (DateTime.Now - hiddenAt).TotalSeconds < 1.5) return;
+            var w = web;
+            web = null; ready = false; sentFocus = null;
+            Controls.Remove(w);
+            w.Dispose();
         }
 
         protected override void OnActivated(EventArgs e) { base.OnActivated(e); PostFocus(true); }
@@ -283,54 +298,11 @@ namespace ClaudeIsland
             starting = true;
             try
             {
-                string dir = Path.GetDirectoryName(Application.ExecutablePath);
-                string pages = Path.Combine(dir, "web");
-                if (!File.Exists(Path.Combine(pages, "index.html"))) throw new Exception("Thiếu thư mục web\\ cạnh ClaudeIsland.exe. Hãy chạy lại build.cmd.");
-
-                string arch = !Environment.Is64BitProcess ? "win-x86"
-                    : Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE") == "ARM64" ? "win-arm64" : "win-x64";
-                CoreWebView2Environment.SetLoaderDllFolderPath(Path.Combine(dir, "runtimes", arch, "native"));
-
-                string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClaudeIsland", "WebView2");
-                var env = await CoreWebView2Environment.CreateAsync(null, data, null);
-                var w = new WebView2();
-                w.DefaultBackgroundColor = BackColor;
-                w.Dock = DockStyle.Fill;
-                Controls.Add(w);
-                w.BringToFront();
-                await w.EnsureCoreWebView2Async(env);
-                web = w;
-
-                var core = w.CoreWebView2;
-                core.Settings.AreDefaultContextMenusEnabled = false;
-                core.Settings.AreDevToolsEnabled = false;
-                core.Settings.UserAgent += " " + Program.Agent; // Nominatim (OpenStreetMap) yêu cầu app tự xưng tên
-                core.Settings.IsStatusBarEnabled = false;
-                core.Settings.IsZoomControlEnabled = false;
-                core.Settings.AreBrowserAcceleratorKeysEnabled = false;
-                core.SetVirtualHostNameToFolderMapping(HostName, pages, CoreWebView2HostResourceAccessKind.Deny);
-                core.NavigationStarting += (s, e) => { if (!e.Uri.StartsWith("https://" + HostName + "/", StringComparison.OrdinalIgnoreCase)) e.Cancel = true; };
-                core.NewWindowRequested += (s, e) => { e.Handled = true; };
-                // chỉ cho phép hỏi vị trí, và chỉ từ trang đảo; mọi quyền khác (micro, camera, clipboard…) đều từ chối
-                core.PermissionRequested += (s, e) =>
-                {
-                    bool ok = e.PermissionKind == CoreWebView2PermissionKind.Geolocation
-                        && e.Uri.StartsWith("https://" + HostName + "/", StringComparison.OrdinalIgnoreCase);
-                    e.State = ok ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
-                };
-                core.WebMessageReceived += OnMessage;
-                core.ProcessFailed += (s, e) =>
-                {
-                    ready = false;
-                    if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) try { core.Reload(); } catch { }
-                };
-                core.Navigate(Home);
+                web = await IslandWeb.Create(this, "WebView2", OnMessage, () => ready = false);
+                web.BringToFront();
+                web.CoreWebView2.Navigate(IslandWeb.Home);
             }
-            catch (WebView2RuntimeNotFoundException)
-            {
-                Fail("Máy chưa có Microsoft Edge WebView2 Runtime.\nTải bản Evergreen tại developer.microsoft.com/microsoft-edge/webview2 rồi mở lại app.");
-            }
-            catch (Exception ex) { Fail("Không mở được đảo.\n" + ex.Message); }
+            catch (Exception ex) { Fail(IslandWeb.Explain(ex)); }
             finally { starting = false; }
         }
 
@@ -354,14 +326,20 @@ namespace ClaudeIsland
 
         void PostVisible(bool on) { Post("{\"type\":\"visible\",\"value\":" + (on ? "true" : "false") + "}"); }
 
-        static string StateFile { get { return Path.Combine(Config.Dir, "island.json"); } }
+        public static string StateFile { get { return Path.Combine(Config.Dir, "island.json"); } }
 
-        public void PostBoot(string theme)
+        // lời chào cho trang vừa tải xong: đảo đã lưu và chủ đề mùa
+        public static string BootMessage(string theme)
         {
             string state = ReadState(StateFile) ?? ReadState(StateFile + ".bak");   // file chính hỏng thì lấy bản liền trước
             var d = new Dictionary<string, object>();
             d["type"] = "boot"; d["state"] = state; d["theme"] = theme;
-            Post(Json().Serialize(d));
+            return Json().Serialize(d);
+        }
+
+        public void PostBoot(string theme)
+        {
+            Post(BootMessage(theme));
             PostFull();
             sentFocus = null; SyncFocus();
         }
@@ -397,7 +375,7 @@ namespace ClaudeIsland
 
         void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
-            if (!e.Source.StartsWith("https://" + HostName + "/", StringComparison.OrdinalIgnoreCase)) return;
+            if (!IslandWeb.IsIsland(e.Source)) return;
             Dictionary<string, object> d;
             try { d = Json().DeserializeObject(e.TryGetWebMessageAsString()) as Dictionary<string, object>; }
             catch { return; }

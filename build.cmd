@@ -34,7 +34,7 @@ xcopy /e /i /y /q web app\web >nul || goto :fail
 echo Dang build app\ClaudeIsland.exe ...
 "%CSC%" /nologo /codepage:65001 /target:winexe /optimize+ /out:app\ClaudeIsland.exe ^
   /win32icon:assets\icon.ico /resource:assets\icon.ico,app.ico ^
-  /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Security.dll ^
+  /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Security.dll /r:Accessibility.dll ^
   /r:lib\webview2\Microsoft.Web.WebView2.Core.dll /r:lib\webview2\Microsoft.Web.WebView2.WinForms.dll ^
   /recurse:src\*.cs
 if errorlevel 1 goto :fail

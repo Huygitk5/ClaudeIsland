@@ -35,6 +35,15 @@ ${segment('quality', set.quality, QUALITY)}
   ${api.hosted ? toggle('s-tm', 'Luôn nổi trên cửa sổ khác', api.topmost) : ''}
   ${api.hosted ? toggle('s-bt', 'Nhẹ máy khi dùng pin', set.saver, battery) : ''}
 </div>
+${
+  api.hosted
+    ? `<h3>Nền desktop</h3>
+<div class="tgs">
+  ${toggle('s-dk', 'Làm nền desktop', (api.host || {}).desktop, 'Đảo nằm sau các icon trên màn hình chính')}
+  ${toggle('s-ds', 'Vẽ nền đủ nét', set.deskSharp, 'Tốn thêm bộ nhớ trên màn hình lớn')}
+</div>`
+    : ''
+}
 <h3>Xem thử thời tiết</h3>
 ${segment('demoWx', set.demoWx, WEATHER, 4)}
 <div class="btr">
@@ -107,6 +116,10 @@ export function openOptions(settings, k) {
     api.save();
     api.resize();
   });
+  onToggle('s-ds', v => {
+    set.deskSharp = v;
+    api.save();
+  });
   // công tắc do app Windows giữ: đổi tại chỗ cho khớp, rồi báo app
   const hostToggle = (id, owner, field, cmd) =>
     onToggle(id, value => {
@@ -116,6 +129,7 @@ export function openOptions(settings, k) {
   hostToggle('s-tm', api, 'topmost', 'topmost');
   hostToggle('s-as', api, 'autostart', 'autostart');
   hostToggle('s-nt', host, 'notify', 'notify');
+  hostToggle('s-dk', host, 'desktop', 'desktop');
   hostToggle('s-tk', host, 'tokenRefresh', 'tokenrefresh');
 
   if (k === 'view') {

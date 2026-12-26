@@ -145,5 +145,15 @@ export default async u => {
   await c('#b-set');
   await key('Escape');
   ok('Esc đóng Cài đặt', await q(`document.querySelector('#side').hidden`));
+  // nền desktop: công tắc báo app Windows, mức nét thì trang tự nhớ
+  await key('Escape');
+  await key('Escape');
+  await ev(`document.querySelector('#b-set').click()`);
+  await ev(`document.querySelector('[data-tab=view]').click()`);
+  await ev(`document.querySelector('#s-dk').click()`);
+  const sent = await ev(`return JSON.stringify(window.__sent.filter(m => m.cmd === 'desktop'))`);
+  ok('bật Làm nền desktop thì báo app', sent === '[{"cmd":"desktop","value":true}]', sent);
+  await ev(`document.querySelector('#s-ds').click()`);
+  ok('mức nét của nền được nhớ', await ev('return window.__isle.st.set.deskSharp === true'));
   done();
 };

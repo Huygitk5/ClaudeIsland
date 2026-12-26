@@ -33,6 +33,7 @@ export function createSpots(app) {
   }
 
   return {
+    robotHead: anchors.robot,
     // chỗ hiện số liệu nằm dưới con trỏ, hoặc null
     pick(e) {
       ray.setFromCamera(view.pointer(e), view.cam);
@@ -52,9 +53,10 @@ export function createSpots(app) {
       const map = st.set.mt || {};
       const L = [];
       for (const k in anchors) {
-        if (!map[k]) continue;
+        const m = map[k] || (app.desktop && k === 'robot' ? 'status' : ''); // trên nền desktop robot lúc nào cũng nói
+        if (!m) continue;
         const [x, y, ok] = view.toScreen(anchors[k]);
-        L.push({ id: k, m: map[k], x, y, ok, side: k === 'light' });
+        L.push({ id: k, m, x, y, ok, side: k === 'light' });
       }
       for (const q of marks()) {
         const [x, y, ok] = view.toScreen(q.p);
